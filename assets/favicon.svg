@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="wg1" x1="10" y1="14" x2="28" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#08C8F2"/>
+      <stop offset="55%" stop-color="#087BFF"/>
+      <stop offset="100%" stop-color="#1747E8"/>
+    </linearGradient>
+    <linearGradient id="wg2" x1="28" y1="14" x2="45" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#087BFF"/>
+      <stop offset="100%" stop-color="#0B2CA8"/>
+    </linearGradient>
+    <linearGradient id="wg3" x1="42" y1="12" x2="55" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#08C8F2"/>
+      <stop offset="100%" stop-color="#1747E8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#07122F"/>
+  <rect x="14" y="13" width="11" height="34" rx="5.5" transform="rotate(-33 19.5 30)" fill="url(#wg1)"/>
+  <rect x="30" y="13" width="11" height="34" rx="5.5" transform="rotate(-33 35.5 30)" fill="url(#wg2)"/>
+  <path d="M40.5 14.5C39.6 13 40.7 11 42.5 11H52.5C54.3 11 55.4 13 54.5 14.5L49.5 23.2C48.6 24.7 46.4 24.7 45.5 23.2L40.5 14.5Z" fill="url(#wg3)"/>
+</svg>

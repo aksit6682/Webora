@@ -3,146 +3,1033 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Webora builds thoughtful, responsive websites and web applications for businesses and individuals in Guwahati, Assam.">
-  <meta name="theme-color" content="#f8f8f4">
-  <title>Webora | Websites & Digital Experiences</title>
+  <meta name="description" content="Webora builds modern, responsive websites, high-converting landing pages, and custom web applications tailored for growing businesses and professionals.">
+  <meta name="theme-color" content="#07122F">
+  <title>Webora — Your Web Partner | Web Design &amp; Development Studio</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <nav class="nav container">
-      <a class="brand" href="#home"><span class="brand-mark">W</span><span>Webora<span class="dot">.</span></span></a>
-      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-      <div class="nav-links" id="navLinks">
-        <a href="#home">Home</a><a href="#about">About</a><a href="#services">Services</a>
-        <a href="#projects">Projects</a><a href="#contact" class="nav-cta">Let's Talk <span>↗</span></a>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="Webora home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 52" width="34" height="28" fill="none">
+            <defs>
+              <linearGradient id="navLogoA" x1="8" y1="6" x2="26" y2="46" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#08C8F2"/>
+                <stop offset="52%" stop-color="#087BFF"/>
+                <stop offset="100%" stop-color="#1747E8"/>
+              </linearGradient>
+              <linearGradient id="navLogoB" x1="26" y1="6" x2="45" y2="46" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#087BFF"/>
+                <stop offset="100%" stop-color="#0A2EA8"/>
+              </linearGradient>
+              <linearGradient id="navLogoC" x1="42" y1="4" x2="57" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#08C8F2"/>
+                <stop offset="100%" stop-color="#1747E8"/>
+              </linearGradient>
+            </defs>
+            <rect x="11" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 17.25 24)" fill="url(#navLogoA)"/>
+            <rect x="28" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 34.25 24)" fill="url(#navLogoB)"/>
+            <path d="M40.5 7.5C39.6 6 40.7 4 42.5 4H54.5C56.3 4 57.4 6 56.5 7.5L50.5 17.8C49.6 19.3 47.4 19.3 46.5 17.8L40.5 7.5Z" fill="url(#navLogoC)"/>
+          </svg>
+        </span>
+        <span class="brand-text">Web<span class="brand-o">o</span>ra</span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <ul class="nav-list" id="primaryNavList">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#why-webora">Why Webora</a></li>
+          <li><a href="#process">Process</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-primary btn-sm header-cta" href="#contact">
+          <span>Start a Project</span>
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 15L15 5M7 5h8v8"/>
+          </svg>
+        </a>
+        <button
+          type="button"
+          class="menu-toggle"
+          id="drawerOpen"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M10 17h10"/>
+          </svg>
+        </button>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <main>
-    <section class="hero section" id="home">
+  <dialog class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+    <div class="drawer-scroller">
+      <nav class="drawer-sheet" aria-label="Mobile">
+        <div class="drawer-head">
+          <a class="brand drawer-brand" href="#home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 64 52" width="32" height="26" fill="none">
+                <defs>
+                  <linearGradient id="drawerLogoA" x1="8" y1="6" x2="26" y2="46" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#08C8F2"/>
+                    <stop offset="52%" stop-color="#087BFF"/>
+                    <stop offset="100%" stop-color="#1747E8"/>
+                  </linearGradient>
+                  <linearGradient id="drawerLogoB" x1="26" y1="6" x2="45" y2="46" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#08C8F2"/>
+                    <stop offset="100%" stop-color="#1747E8"/>
+                  </linearGradient>
+                  <linearGradient id="drawerLogoC" x1="42" y1="4" x2="57" y2="24" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#08C8F2"/>
+                    <stop offset="100%" stop-color="#087BFF"/>
+                  </linearGradient>
+                </defs>
+                <rect x="11" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 17.25 24)" fill="url(#drawerLogoA)"/>
+                <rect x="28" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 34.25 24)" fill="url(#drawerLogoB)"/>
+                <path d="M40.5 7.5C39.6 6 40.7 4 42.5 4H54.5C56.3 4 57.4 6 56.5 7.5L50.5 17.8C49.6 19.3 47.4 19.3 46.5 17.8L40.5 7.5Z" fill="url(#drawerLogoC)"/>
+              </svg>
+            </span>
+            <span class="brand-text">Web<span class="brand-o">o</span>ra</span>
+          </a>
+          <button type="button" class="drawer-close" id="drawerClose" aria-label="Close navigation menu" autofocus>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M6 6l12 12M18 6L6 18"/>
+            </svg>
+          </button>
+        </div>
+
+        <ul class="drawer-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About Webora</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#projects">Selected Projects</a></li>
+          <li><a href="#why-webora">Why Choose Webora</a></li>
+          <li><a href="#process">Work Process</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+
+        <div class="drawer-footer">
+          <p class="drawer-label">Direct Contact</p>
+          <a href="mailto:webora54@gmail.com" class="drawer-contact-link">webora54@gmail.com</a>
+          <a href="tel:+919282998111" class="drawer-contact-link">+91 92829 98111</a>
+          <a href="https://wa.me/919282998111" target="_blank" rel="noopener noreferrer" class="btn btn-accent drawer-cta">
+            Chat on WhatsApp
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 15L15 5M7 5h8v8"/>
+            </svg>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </dialog>
+
+  <main id="main-content" tabindex="-1">
+    <!-- ==================== HERO ==================== -->
+    <section class="hero" id="home" tabindex="-1">
+      <div class="hero-backdrop" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="status-dot"></span> AVAILABLE FOR FREELANCE PROJECTS</div>
-          <p class="intro">Independent web design & development · Guwahati, Assam</p>
-          <h1>Your next website should work as hard as <span>your business.</span></h1>
-          <p class="hero-text">I help businesses and individuals turn their ideas into clear, credible online experiences — from a first business website to a custom web application.</p>
+          <h1 id="hero-heading">
+            Modern websites built to earn <em>trust</em> and drive growth.
+          </h1>
+
+          <p class="hero-lead">
+            Webora designs and develops fast, responsive websites, high-converting landing pages, and custom web applications tailored for growing businesses and professionals.
+          </p>
+
           <div class="hero-actions">
-            <a class="button button-primary" href="#projects">Explore my work <span>↗</span></a>
-            <a class="button button-quiet" href="#contact">Hire me</a>
+            <a class="btn btn-primary btn-lg" href="#projects">
+              <span>View My Work</span>
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 15L15 5M7 5h8v8"/>
+              </svg>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="#contact">
+              <span>Let's Work Together</span>
+            </a>
           </div>
-          <div class="hero-note"><span>✦</span> Direct communication · Thoughtful design · Mobile-first builds</div>
+
+          <ul class="hero-highlights" aria-label="Core studio commitments">
+            <li>
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>
+              <span>Mobile-first responsive builds</span>
+            </li>
+            <li>
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>
+              <span>Direct studio communication</span>
+            </li>
+            <li>
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>
+              <span>Clean, maintainable code</span>
+            </li>
+          </ul>
         </div>
-        <div class="hero-visual">
-          <div class="visual-glow"></div>
-          <div class="browser-card">
-            <div class="browser-top"><div class="browser-dots"><i></i><i></i><i></i></div><span>your-next-website.com</span><b>↗</b></div>
-            <div class="browser-content">
-              <div class="mini-nav"><b>BRAND<span>.</span></b><div><i></i><i></i><i></i></div></div>
-              <div class="mini-hero"><small>WELCOME TO YOUR ONLINE HOME</small><h3>Make your<br><em>business stand out.</em></h3><p>Showcase what you do. Reach more people.</p><div class="mini-button"></div></div>
-              <div class="mini-stats"><div><b>01</b><small>Clear message</small></div><div><b>02</b><small>Responsive design</small></div><div><b>03</b><small>Easy enquiries</small></div></div>
+
+        <div class="hero-stage" aria-label="Interactive website design preview showcase">
+          <div class="stage-glow" aria-hidden="true"></div>
+
+          <div class="studio-browser">
+            <div class="studio-browser-bar">
+              <div class="window-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="browser-address">
+                <svg aria-hidden="true" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+                <span>your-business.com</span>
+              </div>
+              <div class="viewport-pills" role="group" aria-label="Preview aspect">
+                <button type="button" class="vp-pill is-active" data-stage-mode="desktop">Desktop</button>
+                <button type="button" class="vp-pill" data-stage-mode="mobile">Mobile</button>
+              </div>
+            </div>
+
+            <div class="studio-browser-body" id="heroStagePreview" data-mode="desktop">
+              <div class="mock-site-nav">
+                <span class="mock-brand">Web<span class="brand-o">o</span>ra</span>
+                <div class="mock-links" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <span class="mock-nav-btn">Enquire</span>
+              </div>
+
+              <div class="mock-site-hero">
+                <span class="mock-kicker">DIGITAL PRESENCE ARCHITECTURE</span>
+                <p class="mock-headline">Crafted for clarity, speed &amp; <em>credibility.</em></p>
+                <p class="mock-sub">Structured around what your visitors need to understand and act on.</p>
+                <div class="mock-cta-row" aria-hidden="true">
+                  <span class="mock-btn-primary">Get Started →</span>
+                  <span class="mock-btn-ghost">View Services</span>
+                </div>
+              </div>
+
+              <div class="mock-grid-cards">
+                <div class="mock-mini-card">
+                  <span class="mock-code">01</span>
+                  <strong>Responsive UI</strong>
+                  <small>Phone to desktop</small>
+                </div>
+                <div class="mock-mini-card">
+                  <span class="mock-code">02</span>
+                  <strong>Clear Flow</strong>
+                  <small>Built to convert</small>
+                </div>
+                <div class="mock-mini-card">
+                  <span class="mock-code">03</span>
+                  <strong>Fast Delivery</strong>
+                  <small>Launch ready</small>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="floating-tag tag-one"><span>✳</span> Responsive design</div>
-          <div class="floating-tag tag-two"><span>↗</span> Built for your goals</div>
+
+          <div class="stage-floating-card stage-card-top">
+            <span class="stage-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="10" rx="2"/><path d="M7 17h6M10 14v3"/></svg>
+            </span>
+            <div>
+              <strong>Adaptive Layouts</strong>
+              <small>Desktop · Tablet · Mobile</small>
+            </div>
+          </div>
+
+          <div class="stage-floating-card stage-card-bottom">
+            <span class="stage-card-badge" aria-hidden="true">UI</span>
+            <div>
+              <strong>Bespoke Design System</strong>
+              <small>Zero generic templates</small>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="container hero-bottom"><span>DESIGN & DEVELOPMENT</span><span>GUWAHATI, INDIA</span><span>LET'S BUILD SOMETHING USEFUL</span></div>
-    </section>
 
-    <section class="trust-strip"><div class="container trust-inner"><span>BUILT AROUND YOUR NEEDS</span><b>Clear information</b><b>Mobile-friendly layouts</b><b>Useful functionality</b><b>Easy contact options</b></div></section>
-
-    <section class="section about-section" id="about">
-      <div class="container two-col">
-        <div><p class="section-kicker">01 / ABOUT ME</p><h2>A thoughtful approach to <span>building for the web.</span></h2></div>
-        <div class="about-copy"><p class="large-copy">A good website should make it easy for people to understand what you do — and what to do next.</p><p>Every project starts with a conversation about your goals, audience and content. From there, I shape the pages around what visitors need to know, then build and test the experience across phones, tablets and desktops.</p><p>Based in Guwahati, Assam, I work directly with clients throughout the project — keeping communication simple, expectations clear and decisions practical.</p><a class="text-link" href="#contact">Have a project in mind? Let's talk ↗</a></div>
-      </div>
-      <div class="container skill-grid">
-        <div class="skill-card"><span>01</span><h3>Front-end development</h3><p>Building structured, responsive pages with HTML, CSS and JavaScript.</p></div>
-        <div class="skill-card"><span>02</span><h3>Website design</h3><p>Creating clean layouts, clear content sections and consistent visual styles.</p></div>
-        <div class="skill-card"><span>03</span><h3>Web applications</h3><p>Working with application interfaces and project-specific integrations.</p></div>
-        <div class="skill-card"><span>04</span><h3>Deployment support</h3><p>Helping prepare projects for hosting and publishing online.</p></div>
+      <div class="trust-band">
+        <div class="container trust-band-inner">
+          <span class="trust-label">CORE CAPABILITIES</span>
+          <ul class="trust-items">
+            <li>Business &amp; Corporate Sites</li>
+            <li>Custom Web Interfaces</li>
+            <li>Responsive Engineering</li>
+            <li>UI Modernization &amp; Care</li>
+          </ul>
+        </div>
       </div>
     </section>
 
-    <section class="section services-section" id="services">
+    <!-- ==================== ABOUT ==================== -->
+    <section class="section section-light" id="about" tabindex="-1">
       <div class="container">
-        <div class="section-heading"><div><p class="section-kicker">02 / SERVICES</p><h2>What I can <span>build for you.</span></h2></div><p>Practical website solutions for businesses that want a stronger online presence.</p></div>
-        <div class="service-list">
-          <article class="service-row"><div class="service-number">01</div><div><h3>Business websites</h3><p>Professional websites that explain your services, build trust and make it easy for customers to contact you.</p></div><div class="service-tags"><span>Company profile</span><span>Service pages</span></div><b class="service-arrow">↗</b></article>
-          <article class="service-row"><div class="service-number">02</div><div><h3>Landing pages</h3><p>Focused pages for a product, campaign or service, designed around one clear call to action.</p></div><div class="service-tags"><span>Lead generation</span><span>Campaign pages</span></div><b class="service-arrow">↗</b></article>
-          <article class="service-row"><div class="service-number">03</div><div><h3>Portfolio websites</h3><p>Showcase your work, experience and services with a polished personal or professional portfolio.</p></div><div class="service-tags"><span>Project gallery</span><span>Personal brand</span></div><b class="service-arrow">↗</b></article>
-          <article class="service-row"><div class="service-number">04</div><div><h3>Website updates</h3><p>Improve existing pages, refresh layouts and make website content easier to use.</p></div><div class="service-tags"><span>Redesign</span><span>Mobile fixes</span></div><b class="service-arrow">↗</b></article>
+        <div class="about-layout" data-reveal>
+          <div class="section-intro-col">
+            <p class="section-kicker">01 / ABOUT WEBORA</p>
+            <h2>A focused digital studio built on craft, clarity, and reliability.</h2>
+            <p class="about-location-pill">
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 17s5.5-4.4 5.5-9a5.5 5.5 0 1 0-11 0c0 4.6 5.5 9 5.5 9z"/><circle cx="10" cy="8" r="1.8"/></svg>
+              <span>Based in Guwahati, Assam · Serving clients everywhere</span>
+            </p>
+          </div>
+
+          <div class="about-prose-col">
+            <p class="lead-paragraph">
+              Your website is often the first conversation a potential client has with your business. At Webora, we make sure that first impression feels trustworthy, intentional, and effortless to navigate.
+            </p>
+            <p>
+              We specialize in designing and building modern, responsive, user-friendly websites for businesses, startups, and independent professionals. Every layout begins with understanding what your audience needs to see, simplifying complex messages into clean visual hierarchy and smooth user journeys.
+            </p>
+            <p>
+              From initial planning to final launch, Webora prioritizes creative precision, dependable communication, clean front-end engineering, and long-term client satisfaction — without agency bloat or cookie-cutter shortcuts.
+            </p>
+            <div class="about-cta-inline">
+              <a class="text-link" href="#services">
+                <span>Explore our services</span>
+                <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+              </a>
+              <a class="text-link" href="#contact">
+                <span>Discuss your website</span>
+                <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15L15 5M7 5h8v8"/></svg>
+              </a>
+            </div>
+          </div>
         </div>
-        <div class="pricing-note"><strong>Need a simple starting point?</strong><span>Small website projects can start from ₹3,000. The final quote depends on pages, features, content and hosting.</span><a href="#contact">Discuss your requirements ↗</a></div>
+
+        <div class="pillars-grid" data-reveal>
+          <article class="pillar-card">
+            <span class="pillar-index">01</span>
+            <h3>Quality First</h3>
+            <p>Clean semantic markup, crisp visual hierarchy, and cross-device testing before anything goes live.</p>
+          </article>
+          <article class="pillar-card">
+            <span class="pillar-index">02</span>
+            <h3>Creative Direction</h3>
+            <p>Thoughtful typography, balanced spacing, and tailored layouts that reflect your brand identity.</p>
+          </article>
+          <article class="pillar-card">
+            <span class="pillar-index">03</span>
+            <h3>Dependable Delivery</h3>
+            <p>Clear milestones, honest timelines, and transparent communication from first call to launch.</p>
+          </article>
+          <article class="pillar-card">
+            <span class="pillar-index">04</span>
+            <h3>Client Satisfaction</h3>
+            <p>Practical solutions focused on real usability, easy enquiries, and confidence in your online home.</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="section projects-section" id="projects">
+    <!-- ==================== SERVICES ==================== -->
+    <section class="section section-tint" id="services" tabindex="-1">
       <div class="container">
-        <div class="section-heading"><div><p class="section-kicker">03 / SELECTED WORK</p><h2>Projects I've <span>worked on.</span></h2></div><p>Three projects across corporate services, healthcare technology and community support. Each card explains what the project is and where you can explore it.</p></div>
-        <div class="project-grid">
-          <article class="project-card project-ecg">
-            <div class="project-art"><span class="preview-label">PROJECT PREVIEW</span><div class="ecg-window"><div class="ecg-logo">ECG<span>.</span></div><div class="ecg-headline">People.<br>Performance.<br><i>Progress.</i></div><div class="ecg-lines"><i></i><i></i><i></i></div></div></div>
-            <div class="project-meta"><div><span class="project-type">CORPORATE WEBSITE</span><h3>Elevate Consulting Group</h3></div><span class="project-index">01</span></div>
-            <p>A corporate website for a consulting group focused on recruitment, staffing and corporate wellness services.</p>
-            <div class="project-tools"><span>Responsive website</span><span>Recruitment</span><span>Corporate wellness</span></div>
-            <div class="project-actions"><a class="project-button project-button-outline" href="https://github.com/aksit6682/elevate-consulting-website" target="_blank" rel="noopener">View source ↗</a><a class="project-button" href="#contact">Enquire ↗</a></div>
-            <details class="project-details"><summary>Project details</summary><p>Designed to present ECG's services, sector expertise and corporate wellness offering through a clear business-focused layout. The repository link opens the project's source code; a public live-demo URL has not been supplied yet.</p></details>
+        <div class="section-header" data-reveal>
+          <div>
+            <p class="section-kicker">02 / SERVICES</p>
+            <h2>Tailored web solutions for every stage of your business.</h2>
+          </div>
+          <p class="section-subtitle">
+            Whether you are launching your first online presence or modernizing an existing site, every service is built around clarity, responsiveness, and performance.
+          </p>
+        </div>
+
+        <div class="services-grid" data-reveal>
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="14" rx="2.5"/>
+                <path d="M3 9h18M8 21h8M12 18v3"/>
+              </svg>
+            </div>
+            <h3>Business Website Development</h3>
+            <p>Credible company websites structured to present your services clearly, establish authority, and make customer enquiries effortless.</p>
+            <div class="tag-row">
+              <span>Company Profile</span>
+              <span>Service Pages</span>
+              <span>Lead Capture</span>
+            </div>
           </article>
-          <article class="project-card project-medchat">
-            <div class="project-art"><span class="preview-label">PROJECT PREVIEW</span><div class="med-window"><div class="med-top"><span>✚ MedChat</span><small>HEALTH ASSISTANT</small></div><div class="chat-bubble">Hello! How can I help you today?</div><div class="chat-bubble reply">I have a question about my health.</div><div class="chat-input">Type your message... <b>↑</b></div></div></div>
-            <div class="project-meta"><div><span class="project-type">HEALTHCARE WEB APP</span><h3>MedChat</h3></div><span class="project-index">02</span></div>
-            <p>A healthcare-focused chatbot web application with a conversational interface for users to interact with the service.</p>
-            <div class="project-tools"><span>Python</span><span>Web application</span><span>Chat interface</span></div>
-            <div class="project-actions"><a class="project-button" href="https://medchat-hoii.onrender.com" target="_blank" rel="noopener">Open live project ↗</a><a class="project-button project-button-outline" href="#contact">Enquire ↗</a></div>
-            <details class="project-details"><summary>Project details</summary><p>MedChat demonstrates a focused application experience built around a healthcare chatbot workflow. The live link opens the deployed application. Availability may depend on the hosting service waking up.</p></details>
+
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="8" height="8" rx="1.5"/>
+                <rect x="13" y="3" width="8" height="8" rx="1.5"/>
+                <rect x="3" y="13" width="18" height="8" rx="1.5"/>
+              </svg>
+            </div>
+            <h3>Portfolio Website Development</h3>
+            <p>Polished personal and creative portfolios engineered to highlight your case studies, skills, and services with memorable presentation.</p>
+            <div class="tag-row">
+              <span>Project Showcase</span>
+              <span>Personal Brand</span>
+              <span>Case Studies</span>
+            </div>
           </article>
-          <article class="project-card project-silver">
-            <div class="project-art"><span class="preview-label">PROJECT PREVIEW</span><div class="silver-window"><span class="silver-symbol">✳</span><small>CARE • CONNECT • PROTECT</small><h3>Silver<br>Guardian</h3><p>Simple digital support for everyday confidence.</p><div class="silver-pills"><i>Learn</i><i>Connect</i><i>Get help</i></div></div></div>
-            <div class="project-meta"><div><span class="project-type">COMMUNITY SUPPORT WEBSITE</span><h3>Silver Guardian</h3></div><span class="project-index">03</span></div>
-            <p>A digital-support website concept that helps older adults build confidence using mobile phones and access safety guidance.</p>
-            <div class="project-tools"><span>Responsive layout</span><span>Digital learning</span><span>Safety support</span></div>
-            <div class="project-actions"><a class="project-button" href="#contact">Request a walkthrough ↗</a></div>
-            <details class="project-details"><summary>Project details</summary><p>Silver Guardian (Xhojag Bondhu) is a community-focused project concept covering mobile-phone learning, communication support and emergency-awareness information. No public live-demo link has been supplied.</p></details>
+
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+              </svg>
+            </div>
+            <h3>Landing Page Design</h3>
+            <p>Focused, persuasive single-page experiences crafted around one clear offering, campaign, or product call-to-action.</p>
+            <div class="tag-row">
+              <span>Conversion Focus</span>
+              <span>Campaign Pages</span>
+              <span>Fast Load</span>
+            </div>
+          </article>
+
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="13" height="10" rx="2"/>
+                <rect x="17" y="8" width="5" height="11" rx="1.2"/>
+                <path d="M6 19h7"/>
+              </svg>
+            </div>
+            <h3>Responsive Website Design</h3>
+            <p>Fluid, mobile-first interfaces tested across phones, tablets, laptops, and wide desktop screens with zero layout breakage.</p>
+            <div class="tag-row">
+              <span>Mobile-First</span>
+              <span>Cross-Browser</span>
+              <span>Accessible UI</span>
+            </div>
+          </article>
+
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/>
+                <path d="M20 4v4.5h-4.5"/>
+                <path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/>
+                <path d="M4 20v-4.5h4.5"/>
+              </svg>
+            </div>
+            <h3>Website Redesign</h3>
+            <p>Transform outdated layouts into modern, credible digital experiences with stronger typography, cleaner structure, and mobile polish.</p>
+            <div class="tag-row">
+              <span>UI Overhaul</span>
+              <span>UX Cleanup</span>
+              <span>Modern Stack</span>
+            </div>
+          </article>
+
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s7-3.5 7-9V6l-7-3-7 3v7c0 5.5 7 9 7 9z"/>
+                <path d="M9.5 12l2 2 3.5-4"/>
+              </svg>
+            </div>
+            <h3>Website Maintenance</h3>
+            <p>Ongoing content updates, layout fixes, performance hygiene, and technical support to keep your website reliable after launch.</p>
+            <div class="tag-row">
+              <span>Content Updates</span>
+              <span>Bug Fixes</span>
+              <span>Site Care</span>
+            </div>
           </article>
         </div>
-        <p class="disclaimer">Project visuals are portfolio previews. Live links are provided where available; source code and walkthrough links are clearly labelled.</p>
+
+        <div class="pricing-callout" data-reveal>
+          <div class="pricing-callout-copy">
+            <strong>Transparent starting point for small businesses</strong>
+            <p>Focused website projects can start from ₹3,000, with final pricing scoped honestly around pages, features, and deployment needs.</p>
+          </div>
+          <a class="btn btn-primary" href="#contact">
+            <span>Request a Quote</span>
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15L15 5M7 5h8v8"/></svg>
+          </a>
+        </div>
       </div>
     </section>
 
-    <section class="section process-section">
+    <!-- ==================== PROJECTS ==================== -->
+    <section class="section section-light" id="projects" tabindex="-1">
       <div class="container">
-        <div class="section-heading"><div><p class="section-kicker">04 / HOW I WORK</p><h2>Simple process. <span>Clear communication.</span></h2></div><p>You'll know what happens next at every stage of the project.</p></div>
-        <div class="process-grid">
-          <div><span>01</span><h3>Understand</h3><p>We discuss your business, audience, goals and required features.</p></div>
-          <div><span>02</span><h3>Plan</h3><p>I outline the pages, content and design direction before development.</p></div>
-          <div><span>03</span><h3>Build</h3><p>I develop the website and share progress for your feedback.</p></div>
-          <div><span>04</span><h3>Launch</h3><p>After testing and approval, we prepare the website for publishing.</p></div>
+        <div class="section-header" data-reveal>
+          <div>
+            <p class="section-kicker">03 / SELECTED PROJECTS</p>
+            <h2>Real work across corporate, healthcare, and community impact.</h2>
+          </div>
+          <p class="section-subtitle">
+            Each project below reflects practical problem solving, tailored visual identity, and thoughtful user experience — with honest links to live apps, source repositories, or case details.
+          </p>
+        </div>
+
+        <div class="projects-grid">
+          <!-- Project 1: ECG -->
+          <article class="project-card" data-reveal>
+            <div class="project-preview project-preview-ecg">
+              <div class="preview-chrome">
+                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="preview-url">elevate-consulting-website</span>
+                <span class="preview-status preview-status-repo">GitHub Repo</span>
+              </div>
+              <div class="preview-frame">
+                <img
+                  src="assets/ecg-preview-960.jpg"
+                  srcset="assets/ecg-preview-480.jpg 480w, assets/ecg-preview-960.jpg 960w"
+                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 360px"
+                  alt="Desktop homepage interface of the Elevate Consulting Group website showing executive advisory headline, navigation, and corporate collaboration photography"
+                  width="960"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </div>
+            </div>
+
+            <div class="project-body">
+              <div class="project-meta">
+                <span class="project-category">Corporate Website</span>
+                <span class="project-num">01</span>
+              </div>
+              <h3>ECG (Elevate Consulting Group)</h3>
+              <p class="project-desc">
+                A modern corporate advisory website built to showcase recruitment solutions, sector hiring expertise, and corporate wellness programs with executive polish.
+              </p>
+
+              <ul class="project-features" aria-label="ECG key features">
+                <li>Tailored editorial typography &amp; warm executive palette</li>
+                <li>Dedicated sections for Recruitment, Wellness &amp; Offerings</li>
+                <li>Responsive desktop, tablet &amp; mobile navigation and contact flow</li>
+              </ul>
+
+              <div class="tag-row">
+                <span>Corporate Web</span>
+                <span>Responsive UI</span>
+                <span>Advisory</span>
+              </div>
+
+              <div class="project-actions">
+                <a class="btn btn-primary btn-sm" href="https://github.com/aksit6682/elevate-consulting-website" target="_blank" rel="noopener noreferrer">
+                  <span>View Source</span>
+                  <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15L15 5M7 5h8v8"/></svg>
+                </a>
+                <button type="button" class="btn btn-outline btn-sm" data-project-modal="ecg">
+                  Case Details
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 2: MedChat -->
+          <article class="project-card" data-reveal>
+            <div class="project-preview project-preview-medchat">
+              <div class="preview-chrome">
+                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="preview-url">medchat-hoii.onrender.com</span>
+                <span class="preview-status preview-status-live">
+                  <i aria-hidden="true"></i>Live App
+                </span>
+              </div>
+              <div class="preview-frame preview-mockup-medchat" role="img" aria-label="Interface mockup of MedChat healthcare chatbot showing T1 Thyroid model badge, multilingual selector, lab report input, and clinical assessment response">
+                <div class="med-ui-header">
+                  <div class="med-ui-brand">
+                    <span class="med-ui-dot" aria-hidden="true"></span>
+                    <strong>Med<span>Chat</span></strong>
+                  </div>
+                  <div class="med-ui-pills">
+                    <span class="med-pill-lang">EN / हिं / অ / বা</span>
+                    <span class="med-pill-model">T1 · Thyroid</span>
+                  </div>
+                </div>
+                <div class="med-ui-thread">
+                  <div class="med-msg-user">46F, TSH 14.2, TT4 48, T3 1.0, FTI 51</div>
+                  <div class="med-msg-bot">
+                    <strong>T1 Model Assessment</strong>
+                    <p>Elevated TSH (14.2) with low TT4 &amp; FTI aligns with hypothyroid indicators. Recommend reviewing with your physician.</p>
+                    <div class="med-msg-chips">
+                      <span>Clinician mode</span>
+                      <span>Lab photo upload</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="med-ui-composer">
+                  <span>Type your results or ask a question...</span>
+                  <b>↑</b>
+                </div>
+              </div>
+            </div>
+
+            <div class="project-body">
+              <div class="project-meta">
+                <span class="project-category">Healthcare Web Application</span>
+                <span class="project-num">02</span>
+              </div>
+              <h3>MedChat</h3>
+              <p class="project-desc">
+                A healthcare-focused conversational web app that interprets thyroid blood test markers via a custom Python model and answers patient questions in plain language.
+              </p>
+
+              <ul class="project-features" aria-label="MedChat key features">
+                <li>Conversational chat interface powered by a trained T1 thyroid model</li>
+                <li>Multilingual support: English, Hindi, Assamese &amp; Bengali</li>
+                <li>Lab report image upload &amp; Clinician Mode for batch triage</li>
+              </ul>
+
+              <div class="tag-row">
+                <span>Python</span>
+                <span>Web App</span>
+                <span>Chat UI</span>
+              </div>
+
+              <div class="project-actions">
+                <a class="btn btn-primary btn-sm" href="https://medchat-hoii.onrender.com" target="_blank" rel="noopener noreferrer">
+                  <span>View Project</span>
+                  <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15L15 5M7 5h8v8"/></svg>
+                </a>
+                <button type="button" class="btn btn-outline btn-sm" data-project-modal="medchat">
+                  Case Details
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 3: Silver Guardian -->
+          <article class="project-card" data-reveal>
+            <div class="project-preview project-preview-silver">
+              <div class="preview-chrome">
+                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="preview-url">silver-guardian · prototype</span>
+                <span class="preview-status preview-status-concept">Concept</span>
+              </div>
+              <div class="preview-frame preview-mockup-silver" role="img" aria-label="Interface mockup of Silver Guardian Xhojag Bondhu eldercare readiness platform showing 1-tap Assam 108 and 112 emergency dialers, 5-Line Life Script, and volunteer buddy ETA">
+                <div class="sg-ui-top">
+                  <div>
+                    <small>XHOJAG BONDHU · GUWAHATI</small>
+                    <strong>Silver Guardian</strong>
+                  </div>
+                  <span class="sg-badge">1:1 Buddy</span>
+                </div>
+                <div class="sg-ui-dialers">
+                  <div class="sg-dial sg-dial-red">
+                    <strong>108</strong>
+                    <span>Ambulance</span>
+                  </div>
+                  <div class="sg-dial sg-dial-teal">
+                    <strong>112</strong>
+                    <span>Police</span>
+                  </div>
+                  <div class="sg-dial sg-dial-amber">
+                    <strong>1090</strong>
+                    <span>Senior Help</span>
+                  </div>
+                </div>
+                <div class="sg-ui-script">
+                  <small>5-LINE LIFE SCRIPT · READY</small>
+                  <p>1. Unlock grille &amp; gate → 2. Read address &amp; symptom → 3. Alert paired youth buddy (4–6 min ETA)</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="project-body">
+              <div class="project-meta">
+                <span class="project-category">Community Eldercare Concept</span>
+                <span class="project-num">03</span>
+              </div>
+              <h3>Silver Guardian</h3>
+              <p class="project-desc">
+                A community eldercare emergency readiness platform concept (Xhojag Bondhu) designed for older adults living alone in Guwahati to stay calm, safe, and connected.
+              </p>
+
+              <ul class="project-features" aria-label="Silver Guardian key features">
+                <li>High-contrast, senior-friendly 1-tap Assam 108 / 112 / 1090 emergency access</li>
+                <li>Rehearsed readiness protocol &amp; 5-Line Life Script emergency dispatch guide</li>
+                <li>GPS landmark sharing &amp; paired local Youth Volunteer Buddy coordination</li>
+              </ul>
+
+              <div class="tag-row">
+                <span>Accessibility</span>
+                <span>Community Tech</span>
+                <span>UI Concept</span>
+              </div>
+
+              <div class="project-actions">
+                <button type="button" class="btn btn-primary btn-sm" data-project-modal="silver">
+                  <span>View Case Study</span>
+                </button>
+                <a class="btn btn-outline btn-sm" href="#contact">
+                  <span>Request Walkthrough</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <p class="projects-footnote">
+          <strong>Transparency note:</strong> Live links are included only where a working public deployment exists (MedChat — initial load may take a moment on free-tier hosting). ECG links to its public source repository, and Silver Guardian is presented as an interactive concept walkthrough.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== WHY CHOOSE WEBORA ==================== -->
+    <section class="section section-dark" id="why-webora" tabindex="-1">
+      <div class="container">
+        <div class="section-header section-header-dark" data-reveal>
+          <div>
+            <p class="section-kicker">04 / WHY CHOOSE WEBORA</p>
+            <h2>Built with the standards of a modern studio, without the friction.</h2>
+          </div>
+          <p class="section-subtitle">
+            Every detail — from how your headline reads on a phone to how quickly a visitor can message you — is engineered with care.
+          </p>
+        </div>
+
+        <div class="benefits-grid" data-reveal>
+          <article class="benefit-card">
+            <div class="benefit-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8L12 3z"/></svg>
+            </div>
+            <h3>Modern &amp; Professional Designs</h3>
+            <p>Refined typography, cohesive color systems, and bespoke layouts that make your business look established and credible.</p>
+          </article>
+
+          <article class="benefit-card">
+            <div class="benefit-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18h2"/></svg>
+            </div>
+            <h3>Mobile-Friendly Websites</h3>
+            <p>Layouts crafted mobile-first so text, buttons, forms, and images adapt cleanly across smartphones, tablets, and desktops.</p>
+          </article>
+
+          <article class="benefit-card">
+            <div class="benefit-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h11M6 9h11M6 4a4.5 4.5 0 0 1 0 9H6l7 7"/></svg>
+            </div>
+            <h3>Affordable Pricing</h3>
+            <p>Practical, transparent project scopes designed to give startups, local businesses, and creators real value for their budget.</p>
+          </article>
+
+          <article class="benefit-card">
+            <div class="benefit-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/></svg>
+            </div>
+            <h3>User-Friendly Experience</h3>
+            <p>Intuitive navigation, readable contrast, accessible controls, and clear calls-to-action that guide visitors without confusion.</p>
+          </article>
+
+          <article class="benefit-card">
+            <div class="benefit-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l1.5-5.1A8.5 8.5 0 1 1 21 12z"/></svg>
+            </div>
+            <h3>Reliable Communication</h3>
+            <p>Direct collaboration with clear progress updates, prompt WhatsApp and email responses, and zero guesswork along the way.</p>
+          </article>
+
+          <article class="benefit-card">
+            <div class="benefit-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>
+            </div>
+            <h3>Attention to Detail</h3>
+            <p>Balanced margins, smooth interactions, clean code structure, and thorough browser verification before final handover.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="contact-section section" id="contact">
+    <!-- ==================== WORK PROCESS ==================== -->
+    <section class="section section-tint" id="process" tabindex="-1">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <div>
+            <p class="section-kicker">05 / WORK PROCESS</p>
+            <h2>A clear four-step workflow from idea to launch.</h2>
+          </div>
+          <p class="section-subtitle">
+            Structured so you always know what we are working on, what feedback is needed, and when your site will be ready.
+          </p>
+        </div>
+
+        <ol class="process-steps" data-reveal>
+          <li class="process-step">
+            <div class="step-head">
+              <span class="step-badge">Step 01</span>
+              <span class="step-line" aria-hidden="true"></span>
+            </div>
+            <h3>Understanding Client Requirements</h3>
+            <p>We start by discussing your business, target audience, required pages, brand tone, and practical goals for the website.</p>
+          </li>
+
+          <li class="process-step">
+            <div class="step-head">
+              <span class="step-badge">Step 02</span>
+              <span class="step-line" aria-hidden="true"></span>
+            </div>
+            <h3>Planning &amp; Designing</h3>
+            <p>We map out the page structure, content hierarchy, visual style, and responsive layout direction before writing production code.</p>
+          </li>
+
+          <li class="process-step">
+            <div class="step-head">
+              <span class="step-badge">Step 03</span>
+              <span class="step-line" aria-hidden="true"></span>
+            </div>
+            <h3>Development &amp; Testing</h3>
+            <p>We build the site with clean HTML, CSS, and JavaScript, then test interactions, forms, performance, and responsiveness across devices.</p>
+          </li>
+
+          <li class="process-step">
+            <div class="step-head">
+              <span class="step-badge">Step 04</span>
+            </div>
+            <h3>Final Delivery</h3>
+            <p>After your review and final refinements, we help prepare deployment and deliver a fast, launch-ready website you own completely.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ==================== CONTACT ==================== -->
+    <section class="section section-contact" id="contact" tabindex="-1">
       <div class="container contact-grid">
-        <div><p class="section-kicker">05 / CONTACT</p><h2>Have a project?<br><span>Let's make it happen.</span></h2><p class="contact-intro">Share what you have in mind — even if it is just an early idea. I will review your requirements and get back to you so we can discuss a sensible next step.</p><div class="contact-details"><div><small>LOCATION</small><b>Guwahati, Assam, India</b></div><div><small>EMAIL</small><b><a href="mailto:webora54@gmail.com">webora54@gmail.com</a></b></div><div><small>PHONE / WHATSAPP</small><b><a href="tel:+919282998111">+91 92829 98111</a> · <a href="https://wa.me/919282998111" target="_blank" rel="noopener">Chat on WhatsApp ↗</a></b></div></div></div>
-        <form class="contact-form" id="contactForm">
-          <label>Your name<input type="text" id="clientName" placeholder="Name" required></label>
-          <label>Business / company<input type="text" id="clientBusiness" placeholder="Your business name"></label>
-          <label>Email or phone<input type="text" id="clientContact" placeholder="How can I reach you?" required></label>
-          <label>What do you need?<textarea id="clientMessage" rows="4" placeholder="Tell me about your website project..." required></textarea></label>
-          <button class="button button-primary form-button" type="submit">Open email enquiry <span>↗</span></button>
-          <p class="form-note">Your email app will open with your message prepared for webora54@gmail.com. No message is sent until you press Send in your email app.</p>
-        </form>
+        <div class="contact-info" data-reveal>
+          <p class="section-kicker">06 / CONTACT</p>
+          <h2>Have a website in mind? <em>Let's build it properly.</em></h2>
+          <p class="contact-lead">
+            Whether you need a fresh business website, a personal portfolio, or a redesign of your current pages, share your requirements and we will respond with a clear, practical plan.
+          </p>
+
+          <div class="contact-quick-actions">
+            <a class="btn btn-accent" href="mailto:webora54@gmail.com?subject=Website%20Project%20Enquiry%20-%20Webora">
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M3.5 6l6.5 4.8L16.5 6"/></svg>
+              <span>Email Webora</span>
+            </a>
+            <a class="btn btn-glass" href="https://wa.me/919282998111?text=Hi%20Webora%2C%20I%20would%20like%20to%20discuss%20a%20website%20project." target="_blank" rel="noopener noreferrer">
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5a7.5 7.5 0 0 0-6.4 11.4L2.5 17.5l3.7-1A7.5 7.5 0 1 0 10 2.5z"/><path d="M7.5 7.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.4.5c.5.9 1.3 1.7 2.2 2.2l.5-.4c.2-.1.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3 0 .5-.4.7-.5.3-1.4.5-2.5 0-1.6-.7-3.4-2.5-4.1-4.1-.5-1.1-.3-2 0-2.5z"/></svg>
+              <span>WhatsApp Chat</span>
+            </a>
+          </div>
+
+          <dl class="contact-details">
+            <div>
+              <dt>EMAIL</dt>
+              <dd><a href="mailto:webora54@gmail.com">webora54@gmail.com</a></dd>
+            </div>
+            <div>
+              <dt>PHONE / WHATSAPP</dt>
+              <dd><a href="tel:+919282998111">+91 92829 98111</a></dd>
+            </div>
+            <div>
+              <dt>LOCATION</dt>
+              <dd>Guwahati, Assam, India</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="contact-card" data-reveal>
+          <div class="contact-card-head">
+            <h3>Tell us about your project</h3>
+            <p class="required-note">Fields marked <span aria-hidden="true">*</span> are required.</p>
+          </div>
+
+          <form class="contact-form" id="contactForm" novalidate>
+            <div class="form-field">
+              <label for="clientName">Your Name <span aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="clientName"
+                name="name"
+                autocomplete="name"
+                enterkeyhint="next"
+                placeholder="e.g. Rituraj Kalita"
+                required
+                data-error="nameError"
+              >
+              <div class="field-error" id="nameError">
+                <span class="error-badge" role="img" aria-label="Error">!</span>
+                <span>Please enter your name.</span>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="clientEmail">Email Address <span aria-hidden="true">*</span></label>
+              <input
+                type="email"
+                id="clientEmail"
+                name="email"
+                autocomplete="email"
+                inputmode="email"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="next"
+                placeholder="you@company.com"
+                required
+                data-error="emailError"
+              >
+              <div class="field-error" id="emailError">
+                <span class="error-badge" role="img" aria-label="Error">!</span>
+                <span>Please enter a valid email address.</span>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="projectType">Project Type (Optional)</label>
+              <select id="projectType" name="projectType">
+                <option value="Business Website Development">Business Website Development</option>
+                <option value="Portfolio Website Development">Portfolio Website Development</option>
+                <option value="Landing Page Design">Landing Page Design</option>
+                <option value="Responsive Website Design">Responsive Website Design</option>
+                <option value="Website Redesign">Website Redesign</option>
+                <option value="Website Maintenance">Website Maintenance</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="clientRequirements">Project Requirements <span aria-hidden="true">*</span></label>
+              <textarea
+                id="clientRequirements"
+                name="requirements"
+                rows="4"
+                enterkeyhint="send"
+                placeholder="Briefly describe your business, pages needed, and timeline..."
+                required
+                minlength="10"
+                data-error="requirementsError"
+              ></textarea>
+              <div class="field-error" id="requirementsError">
+                <span class="error-badge" role="img" aria-label="Error">!</span>
+                <span>Please share a few details about your project (at least 10 characters).</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg form-submit">
+              <span>Send Project Enquiry</span>
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15L15 5M7 5h8v8"/></svg>
+            </button>
+
+            <p class="form-helper">
+              Submitting prepares an email to <strong>webora54@gmail.com</strong> and provides instant WhatsApp &amp; copy options below.
+            </p>
+
+            <div class="form-confirmation" id="formConfirmation" role="status" hidden>
+              <strong>Enquiry prepared for Webora</strong>
+              <p>If your email app did not open automatically, you can send the exact message via WhatsApp or copy it below.</p>
+              <div class="confirmation-actions">
+                <a class="btn btn-primary btn-sm" id="whatsappFallbackBtn" href="https://wa.me/919282998111" target="_blank" rel="noopener noreferrer">Send via WhatsApp</a>
+                <button type="button" class="btn btn-outline btn-sm" id="copyEnquiryBtn">Copy Message</button>
+              </div>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer"><div class="container footer-inner"><a class="brand" href="#home"><span class="brand-mark">W</span><span>Webora<span class="dot">.</span></span></a><p>Webora · Thoughtful websites for growing businesses · Guwahati, India</p><a href="#home">Back to top ↑</a><small>© <span id="year"></span> Webora. All rights reserved.</small></div></footer>
-  <script src="script.js"></script>
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand-col">
+          <a class="brand footer-brand" href="#home" aria-label="Webora back to top">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 64 52" width="34" height="28" fill="none">
+                <defs>
+                  <linearGradient id="footerLogoA" x1="8" y1="6" x2="26" y2="46" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#08C8F2"/>
+                    <stop offset="52%" stop-color="#087BFF"/>
+                    <stop offset="100%" stop-color="#1747E8"/>
+                  </linearGradient>
+                  <linearGradient id="footerLogoB" x1="26" y1="6" x2="45" y2="46" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#08C8F2"/>
+                    <stop offset="100%" stop-color="#1747E8"/>
+                  </linearGradient>
+                  <linearGradient id="footerLogoC" x1="42" y1="4" x2="57" y2="24" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#08C8F2"/>
+                    <stop offset="100%" stop-color="#087BFF"/>
+                  </linearGradient>
+                </defs>
+                <rect x="11" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 17.25 24)" fill="url(#footerLogoA)"/>
+                <rect x="28" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 34.25 24)" fill="url(#footerLogoB)"/>
+                <path d="M40.5 7.5C39.6 6 40.7 4 42.5 4H54.5C56.3 4 57.4 6 56.5 7.5L50.5 17.8C49.6 19.3 47.4 19.3 46.5 17.8L40.5 7.5Z" fill="url(#footerLogoC)"/>
+              </svg>
+            </span>
+            <span class="brand-text">Web<span class="brand-o">o</span>ra</span>
+          </a>
+          <p class="footer-tagline">
+            Independent web design and development studio crafting responsive, high-trust websites for modern businesses from Guwahati, India.
+          </p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Footer">
+          <div class="footer-col">
+            <h3>Navigation</h3>
+            <ul>
+              <li><a href="#home">Home</a></li>
+              <li><a href="#about">About</a></li>
+              <li><a href="#services">Services</a></li>
+              <li><a href="#projects">Projects</a></li>
+              <li><a href="#why-webora">Why Webora</a></li>
+              <li><a href="#process">Process</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>Contact</h3>
+            <ul>
+              <li><a href="mailto:webora54@gmail.com">webora54@gmail.com</a></li>
+              <li><a href="tel:+919282998111">+91 92829 98111</a></li>
+              <li><a href="https://wa.me/919282998111" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
+              <li><span>Guwahati, Assam, India</span></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>Profiles</h3>
+            <ul>
+              <li><a href="https://github.com/aksit6682" target="_blank" rel="noopener noreferrer">GitHub (@aksit6682)</a></li>
+              <li><a href="#contact">Project Enquiry</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© <span id="year"></span> Webora. All rights reserved.</p>
+        <a href="#home" class="back-to-top">
+          <span>Back to top</span>
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== PROJECT DETAILS DIALOG ==================== -->
+  <dialog class="project-dialog" id="projectDialog" aria-labelledby="dialogTitle" closedby="any">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div>
+          <span class="dialog-kicker" id="dialogCategory">Project Case Study</span>
+          <h2 id="dialogTitle">Project Title</h2>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="dialog-close" aria-label="Close project details">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M6 6l12 12M18 6L6 18"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+      <div class="dialog-body" id="dialogBody"></div>
+    </div>
+  </dialog>
 </body>
 </html>
