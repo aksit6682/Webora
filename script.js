@@ -1,20 +1,47 @@
 (() => {
   "use strict";
 
+  const allowMotion = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  const hasAnime = typeof window.anime === "function" && allowMotion;
+
+  if (hasAnime) {
+    document.documentElement.classList.add("anime-ready");
+  }
+
   /* ---------- Copyright Year ---------- */
   const yearEl = document.getElementById("year");
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  /* ---------- Sticky Header Scroll State ---------- */
+  /* ---------- Sticky Header & Subtle Hero Shell Parallax ---------- */
   const siteHeader = document.getElementById("siteHeader");
-  if (siteHeader) {
-    const syncHeaderState = () => {
-      siteHeader.classList.toggle("is-scrolled", window.scrollY > 12);
+  const heroShell = document.getElementById("heroParallaxShell");
+
+  if (siteHeader || (heroShell && allowMotion)) {
+    let ticking = false;
+    const syncScrollEffects = () => {
+      ticking = false;
+      const y = window.scrollY;
+      if (siteHeader) {
+        siteHeader.classList.toggle("is-scrolled", y > 12);
+      }
+      if (heroShell && allowMotion) {
+        const offset = Math.max(-28, Math.min(0, -y * 0.055));
+        heroShell.style.setProperty("--hero-parallax", `${offset.toFixed(1)}px`);
+      }
     };
-    syncHeaderState();
-    window.addEventListener("scroll", syncHeaderState, { passive: true });
+    syncScrollEffects();
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(syncScrollEffects);
+        }
+      },
+      { passive: true }
+    );
   }
 
   /* ---------- Hero Stage Responsive Preview Toggle ---------- */
@@ -30,63 +57,460 @@
           b.classList.toggle("is-active", active);
           b.setAttribute("aria-pressed", String(active));
         });
+        if (hasAnime) {
+          window.anime({
+            targets: stageBody.querySelectorAll(".shell-featured-card, .shell-subcard"),
+            opacity: [0.6, 1],
+            translateY: [8, 0],
+            duration: 380,
+            delay: window.anime.stagger(45),
+            easing: "easeOutCubic"
+          });
+        }
       });
     });
   }
 
-  /* ---------- Scrollspy (Native scroll-target-group + IntersectionObserver fallback) ---------- */
-  const primaryLinks = [...document.querySelectorAll(".nav-list a[href^='#']")];
+  /* ---------- Scrollspy & Anime.js Sliding Nav Indicator ---------- */
+  const navDock = document.getElementById("primaryNavList");
+  const navIndicator = document.getElementById("navIndicator");
+  const primaryLinks = [...document.querySelectorAll(".nav-dock a[href^='#']")];
   const drawerLinks = [...document.querySelectorAll(".drawer-links a[href^='#']")];
   const allNavLinks = [...primaryLinks, ...drawerLinks];
   const trackedSections = [...document.querySelectorAll("main section[id]")];
 
-  const setActiveNavHref = (activeHref) => {
+  const moveNavIndicator = (activeLink, immediate = false) => {
+    if (!navDock || !navIndicator || !activeLink) return;
+    navDock.classList.add("has-indicator");
+    primaryLinks.forEach((l) => l.classList.toggle("is-nav-active", l === activeLink));
+    const dockRect = navDock.getBoundingClientRect();
+    const linkRect = activeLink.getBoundingClientRect();
+    if (!linkRect.width) return;
+
+    const targetLeft = linkRect.left - dockRect.left;
+    const targetWidth = linkRect.width;
+
+    if (immediate || !hasAnime) {
+      navIndicator.style.left = `${targetLeft}px`;
+      navIndicator.style.width = `${targetWidth}px`;
+      navIndicator.style.opacity = "1";
+    } else {
+      window.anime.remove(navIndicator);
+      window.anime({
+        targets: navIndicator,
+        left: targetLeft,
+        width: targetWidth,
+        opacity: 1,
+        duration: 320,
+        easing: "easeOutExpo"
+      });
+    }
+  };
+
+  const setActiveNavHref = (activeHref, immediate = false) => {
+    let activePrimaryLink = null;
     allNavLinks.forEach((link) => {
       const isActive = link.getAttribute("href") === activeHref;
       link.classList.toggle("target-current", isActive);
       if (isActive) {
         link.setAttribute("aria-current", "true");
+        if (primaryLinks.includes(link)) activePrimaryLink = link;
       } else {
         link.removeAttribute("aria-current");
       }
     });
+    if (activePrimaryLink) {
+      moveNavIndicator(activePrimaryLink, immediate);
+    }
   };
 
-  if (CSS.supports("scroll-target-group: auto") && primaryLinks.length) {
-    const syncNativeScrollspy = () => {
-      let currentHref = "";
-      primaryLinks.forEach((link) => {
-        const active = link.matches(":target-current");
-        if (active) {
-          currentHref = link.getAttribute("href") || "";
-          link.setAttribute("aria-current", "true");
-        } else {
-          link.removeAttribute("aria-current");
-        }
+  const syncScrollspyFromViewport = (immediate = false) => {
+    if (!trackedSections.length) return;
+    const probeY = window.innerHeight * 0.35;
+    let activeSec = trackedSections[0];
+    for (const sec of trackedSections) {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= probeY) {
+        activeSec = sec;
+      }
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+      activeSec = trackedSections.at(-1);
+    }
+    setActiveNavHref(`#${activeSec.id}`, immediate);
+  };
+
+  syncScrollspyFromViewport(true);
+  let spyRaf = 0;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (spyRaf) return;
+      spyRaf = requestAnimationFrame(() => {
+        spyRaf = 0;
+        syncScrollspyFromViewport(false);
       });
-      if (currentHref) {
-        drawerLinks.forEach((link) => {
-          const match = link.getAttribute("href") === currentHref;
-          link.classList.toggle("target-current", match);
-          if (match) link.setAttribute("aria-current", "true");
-          else link.removeAttribute("aria-current");
+    },
+    { passive: true }
+  );
+  window.addEventListener("resize", () => syncScrollspyFromViewport(true), { passive: true });
+
+  primaryLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      setActiveNavHref(link.getAttribute("href") || "#home");
+    });
+  });
+
+  /* ---------- Anime.js Word-Mask Splitting & Motion Choreography ---------- */
+  const splitWordsForReveal = (heading) => {
+    if (!heading || heading.dataset.splitDone === "true") return [];
+    const fullText = heading.textContent.replace(/\s+/g, " ").trim();
+    if (!fullText) return [];
+    heading.setAttribute("aria-label", fullText);
+
+    const visualWrap = document.createElement("span");
+    visualWrap.setAttribute("aria-hidden", "true");
+
+    const buildWordSpan = (wordText, extraClass) => {
+      const mask = document.createElement("span");
+      mask.className = "word-mask";
+      const inner = document.createElement("span");
+      inner.className = extraClass ? `word-inner ${extraClass}` : "word-inner";
+      inner.textContent = wordText;
+      mask.append(inner);
+      return mask;
+    };
+
+    const processNode = (node, extraClass = "") => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const parts = node.textContent.split(/(\s+)/);
+        parts.forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            visualWrap.append(document.createTextNode(" "));
+          } else {
+            visualWrap.append(buildWordSpan(part, extraClass));
+          }
+        });
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        if (node.tagName === "BR") {
+          visualWrap.append(document.createElement("br"));
+        } else {
+          const nextClass = [extraClass, node.className].filter(Boolean).join(" ");
+          [...node.childNodes].forEach((child) => processNode(child, nextClass));
+        }
+      }
+    };
+
+    [...heading.childNodes].forEach((child) => processNode(child));
+    heading.replaceChildren(visualWrap);
+    heading.dataset.splitDone = "true";
+    return [...visualWrap.querySelectorAll(".word-inner")];
+  };
+
+  if (hasAnime) {
+    // 1. Logo Introduction (animate wrapper so inner SVG rotate(-34) transforms stay intact)
+    window.anime({
+      targets: ".site-header .brand",
+      scale: [0.9, 1],
+      opacity: [0, 1],
+      translateY: [6, 0],
+      duration: 540,
+      easing: "easeOutExpo"
+    });
+
+    // 2. Hero Text Mask Reveal + Staggered Entrance
+    const heroHeading = document.getElementById("hero-heading");
+    const heroWords = splitWordsForReveal(heroHeading);
+    const heroStaggerItems = document.querySelectorAll("[data-hero-stagger]");
+    const heroStage = document.querySelector("[data-hero-stage]");
+
+    const heroTimeline = window.anime.timeline({ autoplay: true });
+    if (heroWords.length) {
+      heroTimeline.add({
+        targets: heroWords,
+        translateY: ["108%", "0%"],
+        opacity: [0, 1],
+        duration: 600,
+        delay: window.anime.stagger(40),
+        easing: "easeOutExpo"
+      });
+    }
+    if (heroStaggerItems.length) {
+      heroTimeline.add(
+        {
+          targets: heroStaggerItems,
+          translateY: [18, 0],
+          opacity: [0, 1],
+          duration: 540,
+          delay: window.anime.stagger(70),
+          easing: "easeOutCubic"
+        },
+        heroWords.length ? "-=400" : 0
+      );
+    }
+    if (heroStage) {
+      heroTimeline.add(
+        {
+          targets: heroStage,
+          translateY: [18, 0],
+          duration: 620,
+          easing: "easeOutCubic"
+        },
+        heroWords.length ? "-=460" : 0
+      );
+    }
+
+    // 3. Ambient Floating Motif Circles in Hero
+    window.anime({
+      targets: ".hero-callout-box .motif-circle",
+      translateY: () => window.anime.random(-5, 5),
+      translateX: () => window.anime.random(-4, 4),
+      scale: [0.95, 1.06],
+      duration: 2800,
+      delay: window.anime.stagger(250),
+      direction: "alternate",
+      loop: true,
+      easing: "easeInOutSine"
+    });
+
+    // 4. Scroll-Triggered Staggered Animations via Anime.js
+    const scrollGroups = [
+      {
+        root: ".services-deck",
+        items: ".ref-service-card",
+        anim: (targets) =>
+          window.anime({
+            targets,
+            translateY: [30, 0],
+            opacity: [0, 1],
+            duration: 680,
+            delay: window.anime.stagger(70),
+            easing: "easeOutExpo",
+            complete: () => targets.forEach((el) => el.style.removeProperty("transform"))
+          })
+      },
+      {
+        root: ".process-rows",
+        items: ".process-row",
+        anim: (targets) =>
+          window.anime({
+            targets,
+            translateX: [24, 0],
+            opacity: [0, 1],
+            duration: 640,
+            delay: window.anime.stagger(85),
+            easing: "easeOutExpo",
+            complete: () => targets.forEach((el) => el.style.removeProperty("transform"))
+          })
+      },
+      {
+        root: ".about-pillars-mini",
+        items: ".about-mini-pill",
+        anim: (targets) =>
+          window.anime({
+            targets,
+            translateX: [-20, 0],
+            opacity: [0, 1],
+            duration: 600,
+            delay: window.anime.stagger(75),
+            easing: "easeOutExpo",
+            complete: () => targets.forEach((el) => el.style.removeProperty("transform"))
+          })
+      },
+      {
+        root: ".projects-grid",
+        items: ".project-card",
+        anim: (targets) => {
+          window.anime({
+            targets,
+            translateY: [30, 0],
+            opacity: [0, 1],
+            duration: 700,
+            delay: window.anime.stagger(90),
+            easing: "easeOutExpo",
+            complete: () => targets.forEach((el) => el.style.removeProperty("transform"))
+          });
+          window.anime({
+            targets: ".project-card .preview-frame",
+            scale: [1.05, 1],
+            duration: 850,
+            delay: window.anime.stagger(90),
+            easing: "easeOutCubic",
+            complete: () =>
+              document
+                .querySelectorAll(".project-card .preview-frame")
+                .forEach((el) => el.style.removeProperty("transform"))
+          });
+        }
+      },
+      {
+        root: ".advantage-grid",
+        items: ".advantage-card",
+        anim: (targets) =>
+          window.anime({
+            targets,
+            translateY: [28, 0],
+            opacity: [0, 1],
+            duration: 660,
+            delay: window.anime.stagger(65),
+            easing: "easeOutExpo",
+            complete: () => targets.forEach((el) => el.style.removeProperty("transform"))
+          })
+      }
+    ];
+
+    const animatedRoots = new WeakSet();
+    const runGroup = (group, rootEl) => {
+      if (animatedRoots.has(rootEl)) return;
+      animatedRoots.add(rootEl);
+      const targets = [...rootEl.querySelectorAll(group.items)];
+      targets.forEach((el) => el.classList.add("is-visible"));
+      if (targets.length) group.anim(targets);
+    };
+
+    const groupObserver = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const group = scrollGroups.find((g) => entry.target.matches(g.root));
+          if (group) runGroup(group, entry.target);
+          obs.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+    );
+
+    scrollGroups.forEach((group) => {
+      const rootEl = document.querySelector(group.root);
+      if (!rootEl) return;
+      const rect = rootEl.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.92) {
+        runGroup(group, rootEl);
+      } else {
+        groupObserver.observe(rootEl);
+      }
+    });
+
+    // 5. Masked Section Headline Reveals + Remaining [data-reveal] Blocks
+    const sectionHeadings = [...document.querySelectorAll("main section:not(#home) h2")];
+    const headingWordsMap = new Map();
+    sectionHeadings.forEach((h2) => {
+      headingWordsMap.set(h2, splitWordsForReveal(h2));
+    });
+
+    const revealedEls = new WeakSet();
+    const revealSingle = (el) => {
+      if (revealedEls.has(el)) return;
+      revealedEls.add(el);
+      el.classList.add("is-visible");
+      const h2 = el.matches("h2") ? el : el.querySelector("h2");
+      const words = h2 ? headingWordsMap.get(h2) : null;
+
+      window.anime({
+        targets: el,
+        translateY: [20, 0],
+        opacity: [0, 1],
+        duration: 620,
+        easing: "easeOutCubic",
+        complete: () => el.style.removeProperty("transform")
+      });
+
+      if (words?.length) {
+        window.anime({
+          targets: words,
+          translateY: ["105%", "0%"],
+          opacity: [0, 1],
+          duration: 680,
+          delay: window.anime.stagger(38),
+          easing: "easeOutExpo"
         });
       }
     };
-    syncNativeScrollspy();
-    document.addEventListener("scrollend", syncNativeScrollspy, { passive: true });
-  } else if (trackedSections.length && "IntersectionObserver" in window) {
-    const spyObserver = new IntersectionObserver(
-      (entries) => {
+
+    const singleObserver = new IntersectionObserver(
+      (entries, obs) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            setActiveNavHref(`#${entry.target.id}`);
+            revealSingle(entry.target);
+            obs.unobserve(entry.target);
           }
         });
       },
-      { rootMargin: "-45% 0px -45% 0px", threshold: 0 }
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
     );
-    trackedSections.forEach((sec) => spyObserver.observe(sec));
+
+    document.querySelectorAll("[data-reveal]").forEach((el) => {
+      if (el.closest(".services-deck, .process-rows, .about-pillars-mini, .projects-grid, .advantage-grid")) {
+        return;
+      }
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.92) {
+        revealSingle(el);
+      } else {
+        singleObserver.observe(el);
+      }
+    });
+
+    // 6. Interactive Icon Spring on Service & Advantage Cards
+    document.querySelectorAll(".ref-service-card, .advantage-card").forEach((card) => {
+      const icon = card.querySelector(".motif-tile svg, .adv-tile svg");
+      if (!icon) return;
+      card.addEventListener("mouseenter", () => {
+        window.anime.remove(icon);
+        window.anime({
+          targets: icon,
+          scale: [1, 1.15, 1],
+          rotate: [0, -6, 0],
+          duration: 480,
+          easing: "easeOutElastic(1, .7)"
+        });
+      });
+    });
+
+    // 7. Subtle Cursor-Following Ambient Spotlight on Atmospheric Mesh Containers
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      document.querySelectorAll("[data-cursor-glow]").forEach((panel) => {
+        let glowRaf = 0;
+        panel.addEventListener(
+          "pointermove",
+          (event) => {
+            if (glowRaf) return;
+            glowRaf = requestAnimationFrame(() => {
+              glowRaf = 0;
+              const rect = panel.getBoundingClientRect();
+              const x = ((event.clientX - rect.left) / rect.width) * 100;
+              const y = ((event.clientY - rect.top) / rect.height) * 100;
+              panel.style.setProperty("--glow-x", `${x.toFixed(1)}%`);
+              panel.style.setProperty("--glow-y", `${y.toFixed(1)}%`);
+            });
+          },
+          { passive: true }
+        );
+      });
+    }
+  } else {
+    // Graceful CSS fallback when Anime.js is unavailable or reduced motion is active
+    const revealTargets = [...document.querySelectorAll("[data-reveal]")];
+    if (revealTargets.length && "IntersectionObserver" in window && allowMotion) {
+      document.documentElement.classList.add("reveal-ready");
+      const revealObserver = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+      );
+      revealTargets.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.95) el.classList.add("is-visible");
+        else revealObserver.observe(el);
+      });
+    }
   }
 
   /* ---------- Mobile Navigation Drawer (<dialog> + scroll-snap) ---------- */
@@ -173,37 +597,6 @@
           drawerOpenBtn.setAttribute("aria-expanded", "false");
         }
       });
-    });
-  }
-
-  /* ---------- Lightweight Entrance Reveals ---------- */
-  const revealTargets = [...document.querySelectorAll("[data-reveal]")];
-  if (
-    revealTargets.length &&
-    "IntersectionObserver" in window &&
-    window.matchMedia("(prefers-reduced-motion: no-preference)").matches
-  ) {
-    document.documentElement.classList.add("reveal-ready");
-
-    const revealObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
-    );
-
-    revealTargets.forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.95) {
-        el.classList.add("is-visible");
-      } else {
-        revealObserver.observe(el);
-      }
     });
   }
 
@@ -323,6 +716,17 @@
 
       dialogBody.append(actions);
       projectDialog.showModal();
+
+      if (hasAnime) {
+        window.anime({
+          targets: dialogBody.children,
+          translateY: [10, 0],
+          opacity: [0, 1],
+          duration: 380,
+          delay: window.anime.stagger(55),
+          easing: "easeOutCubic"
+        });
+      }
     };
 
     document.querySelectorAll("[data-project-modal]").forEach((trigger) => {
