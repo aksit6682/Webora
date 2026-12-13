@@ -162,6 +162,12 @@
     }
   }
 
+  @media (max-width: 767px) {
+    .section {
+      padding-block: clamp(2.85rem, 2.25rem + 2.5vw, 4rem);
+    }
+  }
+
   .section-kicker {
     font-family: var(--font-mono);
     font-size: 0.74rem;
@@ -376,6 +382,27 @@
     gap: 1.25rem;
   }
 
+  @media (min-width: 1001px) and (max-width: 1180px), (min-width: 1260px) {
+    .header-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .header-inner > .brand {
+      justify-self: start;
+    }
+
+    .header-inner > .primary-nav {
+      justify-self: center;
+    }
+
+    .header-inner > .header-actions {
+      justify-self: end;
+    }
+  }
+
   .brand {
     display: inline-flex;
     align-items: center;
@@ -410,15 +437,18 @@
   .primary-nav {
     display: flex;
     align-items: center;
+    justify-content: center;
+    margin-inline: auto;
   }
 
   /* Centered Floating Pill Nav Dock + Sliding Indicator */
   .nav-dock {
     position: relative;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 0.2rem;
-    padding: 0.3rem;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.3125rem;
     border-radius: var(--radius-pill);
     background-color: var(--bg-light);
     border: 1px solid var(--border-light);
@@ -426,17 +456,33 @@
     scroll-target-group: auto;
   }
 
+  .nav-dock li:not(.nav-indicator) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
   .nav-indicator {
     position: absolute;
-    inset-block: 0.3rem;
+    inset-block-start: 0;
     inset-inline-start: 0;
     inline-size: 0;
+    block-size: 2.35rem;
     border-radius: var(--radius-pill);
-    background-color: var(--blue-electric);
+    background: linear-gradient(135deg var(--in-oklab), var(--blue-electric) 0%, #0b68f5 100%);
     box-shadow: 0 4px 12px rgb(23 71 232 / 0.32);
     opacity: 0;
     pointer-events: none;
     z-index: 0;
+    will-change: transform, width;
+  }
+
+  @media (forced-colors: active) {
+    .nav-indicator {
+      background: Highlight;
+      border: 2px solid CanvasText;
+    }
   }
 
   .nav-dock a {
@@ -444,18 +490,35 @@
     z-index: 1;
     display: inline-flex;
     align-items: center;
-    padding: 0.42rem 0.88rem;
+    justify-content: center;
+    text-align: center;
+    block-size: 2.35rem;
+    padding-inline: 0.92rem;
+    padding-block: 0;
     border-radius: var(--radius-pill);
-    font-size: 0.85rem;
+    font-size: 0.855rem;
     font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.01em;
     color: var(--navy-dark);
     white-space: nowrap;
-    transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+    transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .nav-dock a:hover {
     background-color: var(--blue-soft);
     color: var(--blue-electric);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .nav-dock a:not(.is-nav-active):hover {
+      transform: translateY(-1px);
+    }
+  }
+
+  .nav-dock a:focus-visible {
+    outline: 2px solid var(--blue-electric);
+    outline-offset: 2px;
   }
 
   .nav-dock a:is(:target-current, .target-current) {
@@ -470,10 +533,12 @@
     box-shadow: none;
   }
 
-  .nav-dock.has-indicator a.is-nav-active {
+  .nav-dock.has-indicator a.is-nav-active,
+  .nav-dock.has-indicator a.is-nav-active:hover {
     background-color: transparent;
     color: var(--white);
     box-shadow: none;
+    transform: none;
   }
 
   .header-actions {
@@ -522,7 +587,23 @@
     color: var(--blue-electric);
   }
 
-  @media (max-width: 1020px) {
+  @media (max-width: 1180px) {
+    .header-quick-link {
+      display: none;
+    }
+
+    .nav-dock a {
+      block-size: 2.2rem;
+      padding-inline: 0.72rem;
+      font-size: 0.82rem;
+    }
+
+    .nav-indicator {
+      block-size: 2.2rem;
+    }
+  }
+
+  @media (max-width: 1000px) {
     .primary-nav {
       display: none;
     }
@@ -533,10 +614,52 @@
   }
 
   @media (max-width: 600px) {
-    .header-quick-link,
     .header-cta {
       display: none;
     }
+  }
+
+  @media (max-width: 900px), (pointer: coarse) {
+    .brand {
+      min-block-size: 2.75rem;
+    }
+
+    .btn-sm {
+      min-block-size: 2.75rem;
+      padding: 0.58rem 1.15rem;
+    }
+
+    .faq-list summary {
+      min-block-size: 3rem;
+      padding-block: 0.25rem;
+    }
+
+    .contact-details a,
+    .footer-col a,
+    .back-to-top {
+      display: inline-flex;
+      align-items: center;
+      min-inline-size: 2.75rem;
+      min-block-size: 2.75rem;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .hero-cta-group .btn,
+    .project-actions .btn,
+    .contact-quick-actions .btn {
+      flex: 1 1 100%;
+    }
+  }
+
+  /* Native <dialog> Modal Scroll Containment */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
   }
 
   /* Native <dialog> Mobile Navigation Drawer */
@@ -655,20 +778,27 @@
   .drawer-links a {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     min-block-size: 2.85rem;
     padding: 0.6rem 0.9rem;
     border-radius: var(--radius-sm);
+    border-inline-start: 3px solid transparent;
     font-family: var(--font-display);
     font-size: 1.05rem;
     font-weight: 600;
     color: var(--ink-on-dark-muted);
-    transition: background-color 150ms ease, color 150ms ease;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
   }
 
   .drawer-links a:hover,
   .drawer-links a.target-current {
     background: var(--navy-dark);
     color: var(--cyan);
+  }
+
+  .drawer-links a.target-current {
+    border-inline-start-color: var(--cyan);
+    color: var(--white);
   }
 
   .drawer-footer {
@@ -735,12 +865,12 @@
   }
 
   .hero-headline-col h1 {
-    font-size: clamp(2.5rem, 1.4rem + 3.8vw, 4.6rem);
+    font-size: clamp(2.05rem, 1.35rem + 3.6vw, 4.6rem);
     font-weight: 500;
-    line-height: 1.04;
-    letter-spacing: -0.04em;
+    line-height: 1.06;
+    letter-spacing: -0.038em;
     color: var(--navy-deep);
-    margin-block-end: 1.65rem;
+    margin-block-end: 1.45rem;
   }
 
   .hero-cta-group {
@@ -846,8 +976,8 @@
     z-index: 1;
     inline-size: min(72rem, 100%);
     margin-inline: auto;
-    background: rgb(255 255 255 / 0.88);
-    backdrop-filter: blur(22px);
+    background: rgb(255 255 255 / 0.9);
+    backdrop-filter: blur(20px);
     border: 1px solid rgb(255 255 255 / 0.65);
     border-block-end: 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -855,6 +985,26 @@
     box-shadow: 0 -10px 45px rgb(7 18 47 / 0.25);
     transform: translateY(var(--hero-parallax));
     transition: transform 140ms linear;
+  }
+
+  @media (max-width: 767px) {
+    .hero-mesh-stage {
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 0.9rem 0;
+    }
+
+    .hero-glass-shell {
+      backdrop-filter: none;
+      background: rgb(255 255 255 / 0.97);
+      transform: none;
+      padding: 0.95rem;
+    }
+
+    .vp-pill {
+      min-block-size: 2.2rem;
+      padding: 0.32rem 0.78rem;
+      font-size: 0.72rem;
+    }
   }
 
   .glass-shell-top {
@@ -1083,13 +1233,20 @@
   .mesh-card-stage {
     position: relative;
     border-radius: var(--radius-xl);
-    padding: clamp(1.35rem, 1rem + 2vw, 2.75rem);
+    padding: clamp(1rem, 0.85rem + 2vw, 2.75rem);
     background:
       radial-gradient(ellipse 60% 60% at 12% 20%, rgb(8 200 242 / 0.36) 0%, transparent 62%),
       radial-gradient(ellipse 55% 55% at 88% 78%, rgb(8 123 255 / 0.45) 0%, transparent 64%),
       linear-gradient(135deg var(--in-oklab), var(--navy-deep) 0%, var(--navy-dark) 50%, #10328a 100%);
     overflow: hidden;
     box-shadow: var(--shadow-float);
+  }
+
+  @media (max-width: 640px) {
+    .mesh-card-stage {
+      border-radius: var(--radius-lg);
+      padding: 0.9rem;
+    }
   }
 
   .services-deck {
@@ -1116,11 +1273,12 @@
     background: var(--white);
     border: 1px solid rgb(255 255 255 / 0.75);
     border-radius: var(--radius-lg);
-    padding: 1.65rem;
+    padding: clamp(1.25rem, 1rem + 1vw, 1.65rem);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 1.5rem;
+    gap: 1.35rem;
+    contain: layout style;
     box-shadow: var(--shadow-card);
     transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, border-color 240ms ease;
   }
@@ -1324,6 +1482,18 @@
     }
   }
 
+  @media (max-width: 520px) {
+    .process-row {
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      gap: 0.75rem;
+      padding-block: 1.2rem;
+    }
+
+    .process-row:hover {
+      padding-inline: 0;
+    }
+  }
+
   /* ==================== ABOUT (Atmospheric Mesh Statement — Reference 00:04 & 00:09) ==================== */
   .about-mesh-section {
     position: relative;
@@ -1481,6 +1651,8 @@
     padding: 0.95rem;
     display: flex;
     flex-direction: column;
+    min-inline-size: 0;
+    contain: layout style;
     box-shadow: var(--shadow-sm);
     transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
   }
@@ -1495,6 +1667,8 @@
     border-radius: calc(var(--radius-lg) - 0.35rem);
     padding: 0.75rem;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
     gap: 0.6rem;
     border: 1px solid var(--border-light);
   }
@@ -1515,6 +1689,7 @@
     display: flex;
     align-items: center;
     gap: 0.55rem;
+    min-inline-size: 0;
     padding: 0.35rem 0.55rem;
     border-radius: 0.55rem;
     background: rgb(255 255 255 / 0.92);
@@ -1581,11 +1756,27 @@
 
   .preview-frame {
     aspect-ratio: 16 / 10;
+    min-inline-size: 0;
     border-radius: 0.55rem;
     overflow: hidden;
     background: var(--white);
     border: 1px solid #d7e4ff;
     box-shadow: 0 12px 26px -8px rgb(7 18 47 / 0.16);
+  }
+
+  @media (max-width: 380px) {
+    .project-card {
+      padding: 0.75rem;
+    }
+
+    .project-preview {
+      padding: 0.55rem;
+    }
+
+    .preview-mockup-medchat,
+    .preview-mockup-silver {
+      padding: 0.5rem;
+    }
   }
 
   .preview-frame img {
@@ -1974,10 +2165,11 @@
     color: var(--navy-deep);
     border: 1px solid rgb(255 255 255 / 0.65);
     border-radius: var(--radius-lg);
-    padding: 1.75rem;
+    padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+    contain: layout style;
     box-shadow: var(--shadow-float);
     transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
   }

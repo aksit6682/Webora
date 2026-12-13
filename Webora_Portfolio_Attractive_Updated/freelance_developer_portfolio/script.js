@@ -1,7 +1,12 @@
 (() => {
   "use strict";
 
-  const allowMotion = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: no-preference)");
+  const compactQuery = window.matchMedia("(max-width: 767px)");
+  const finePointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+  const allowMotion = motionQuery.matches;
+  const isCompact = compactQuery.matches;
   const hasAnime = typeof window.anime === "function" && allowMotion;
 
   if (hasAnime) {
@@ -14,30 +19,37 @@
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  /* ---------- Sticky Header & Subtle Hero Shell Parallax ---------- */
+  /* ---------- Passive Header State & Desktop-Only Hero Parallax ---------- */
   const siteHeader = document.getElementById("siteHeader");
   const heroShell = document.getElementById("heroParallaxShell");
 
-  if (siteHeader || (heroShell && allowMotion)) {
-    let ticking = false;
-    const syncScrollEffects = () => {
-      ticking = false;
+  if (siteHeader || (heroShell && allowMotion && !isCompact)) {
+    let scrollRaf = 0;
+    let lastScrolled = null;
+    const parallaxLimit = Math.max(window.innerHeight * 1.15, 760);
+
+    const syncScroll = () => {
+      scrollRaf = 0;
       const y = window.scrollY;
-      if (siteHeader) {
-        siteHeader.classList.toggle("is-scrolled", y > 12);
+      const scrolled = y > 12;
+
+      if (siteHeader && scrolled !== lastScrolled) {
+        lastScrolled = scrolled;
+        siteHeader.classList.toggle("is-scrolled", scrolled);
       }
-      if (heroShell && allowMotion) {
-        const offset = Math.max(-28, Math.min(0, -y * 0.055));
+
+      if (heroShell && allowMotion && !compactQuery.matches && y <= parallaxLimit) {
+        const offset = Math.max(-24, Math.min(0, -y * 0.045));
         heroShell.style.setProperty("--hero-parallax", `${offset.toFixed(1)}px`);
       }
     };
-    syncScrollEffects();
+
+    syncScroll();
     window.addEventListener(
       "scroll",
       () => {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(syncScrollEffects);
+        if (!scrollRaf) {
+          scrollRaf = requestAnimationFrame(syncScroll);
         }
       },
       { passive: true }
@@ -51,6 +63,7 @@
     stageButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const mode = btn.dataset.stageMode || "desktop";
+        if (stageBody.dataset.mode === mode) return;
         stageBody.dataset.mode = mode;
         stageButtons.forEach((b) => {
           const active = b === btn;
@@ -58,20 +71,23 @@
           b.setAttribute("aria-pressed", String(active));
         });
         if (hasAnime) {
+          const cards = stageBody.querySelectorAll(".shell-featured-card, .shell-subcard");
+          window.anime.remove(cards);
           window.anime({
-            targets: stageBody.querySelectorAll(".shell-featured-card, .shell-subcard"),
-            opacity: [0.6, 1],
-            translateY: [8, 0],
-            duration: 380,
-            delay: window.anime.stagger(45),
-            easing: "easeOutCubic"
+            targets: cards,
+            opacity: [0.65, 1],
+            translateY: [6, 0],
+            duration: isCompact ? 240 : 320,
+            delay: isCompact ? 0 : window.anime.stagger(35),
+            easing: "easeOutCubic",
+            complete: () => cards.forEach((el) => el.style.removeProperty("transform"))
           });
         }
       });
     });
   }
 
-  /* ---------- Scrollspy & Anime.js Sliding Nav Indicator ---------- */
+  /* ---------- Zero-Thrash Scrollspy & Exact Subpixel Nav Indicator ---------- */
   const navDock = document.getElementById("primaryNavList");
   const navIndicator = document.getElementById("navIndicator");
   const primaryLinks = [...document.querySelectorAll(".nav-dock a[href^='#']")];
@@ -79,81 +95,130 @@
   const allNavLinks = [...primaryLinks, ...drawerLinks];
   const trackedSections = [...document.querySelectorAll("main section[id]")];
 
-  const moveNavIndicator = (activeLink, immediate = false) => {
-    if (!navDock || !navIndicator || !activeLink) return;
-    navDock.classList.add("has-indicator");
-    primaryLinks.forEach((l) => l.classList.toggle("is-nav-active", l === activeLink));
+  let navMetrics = new Map();
+  let currentActiveHref = "";
+
+  const measureNavDock = () => {
+    navMetrics.clear();
+    if (!navDock || !navDock.parentElement || !primaryLinks.length) return false;
+    if (getComputedStyle(navDock.parentElement).display === "none") {
+      navDock.classList.remove("has-indicator");
+      if (navIndicator) navIndicator.style.opacity = "0";
+      return false;
+    }
+
     const dockRect = navDock.getBoundingClientRect();
-    const linkRect = activeLink.getBoundingClientRect();
-    if (!linkRect.width) return;
+    if (!dockRect.width) return false;
 
-    const targetLeft = linkRect.left - dockRect.left;
-    const targetWidth = linkRect.width;
+    navDock.classList.add("has-indicator");
+    const originLeft = dockRect.left + navDock.clientLeft;
+    const originTop = dockRect.top + navDock.clientTop;
 
-    if (immediate || !hasAnime) {
-      navIndicator.style.left = `${targetLeft}px`;
-      navIndicator.style.width = `${targetWidth}px`;
+    primaryLinks.forEach((link) => {
+      const rect = link.getBoundingClientRect();
+      navMetrics.set(link.getAttribute("href") || "", {
+        left: rect.left - originLeft,
+        top: rect.top - originTop,
+        width: rect.width,
+        height: rect.height,
+        el: link
+      });
+    });
+    return true;
+  };
+
+  const moveNavIndicator = (href, immediate = false) => {
+    if (!navDock || !navIndicator) return;
+    let metric = navMetrics.get(href);
+    if ((!metric || !metric.width) && measureNavDock()) {
+      metric = navMetrics.get(href);
+    }
+    if (!metric || !metric.width) return;
+
+    primaryLinks.forEach((l) => l.classList.toggle("is-nav-active", l === metric.el));
+
+    if (immediate || !hasAnime || parseFloat(getComputedStyle(navIndicator).opacity) === 0) {
+      window.anime?.remove(navIndicator);
+      navIndicator.style.transform = `translateX(${metric.left.toFixed(2)}px) translateY(${metric.top.toFixed(2)}px)`;
+      navIndicator.style.width = `${metric.width.toFixed(2)}px`;
+      navIndicator.style.height = `${metric.height.toFixed(2)}px`;
       navIndicator.style.opacity = "1";
     } else {
       window.anime.remove(navIndicator);
+      navIndicator.style.height = `${metric.height.toFixed(2)}px`;
       window.anime({
         targets: navIndicator,
-        left: targetLeft,
-        width: targetWidth,
+        translateX: Number(metric.left.toFixed(2)),
+        translateY: Number(metric.top.toFixed(2)),
+        width: Number(metric.width.toFixed(2)),
         opacity: 1,
-        duration: 320,
+        duration: 240,
         easing: "easeOutExpo"
       });
     }
   };
 
   const setActiveNavHref = (activeHref, immediate = false) => {
-    let activePrimaryLink = null;
+    if (!activeHref || (activeHref === currentActiveHref && !immediate)) return;
+    currentActiveHref = activeHref;
+
     allNavLinks.forEach((link) => {
       const isActive = link.getAttribute("href") === activeHref;
       link.classList.toggle("target-current", isActive);
       if (isActive) {
         link.setAttribute("aria-current", "true");
-        if (primaryLinks.includes(link)) activePrimaryLink = link;
       } else {
         link.removeAttribute("aria-current");
       }
     });
-    if (activePrimaryLink) {
-      moveNavIndicator(activePrimaryLink, immediate);
+
+    moveNavIndicator(activeHref, immediate);
+  };
+
+  const resyncNavIndicator = () => {
+    if (measureNavDock() && currentActiveHref) {
+      moveNavIndicator(currentActiveHref, true);
     }
   };
 
-  const syncScrollspyFromViewport = (immediate = false) => {
-    if (!trackedSections.length) return;
-    const probeY = window.innerHeight * 0.35;
-    let activeSec = trackedSections[0];
-    for (const sec of trackedSections) {
-      const rect = sec.getBoundingClientRect();
-      if (rect.top <= probeY) {
-        activeSec = sec;
-      }
-    }
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
-      activeSec = trackedSections.at(-1);
-    }
-    setActiveNavHref(`#${activeSec.id}`, immediate);
+  measureNavDock();
+  setActiveNavHref("#home", true);
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(resyncNavIndicator);
+  }
+
+  if (trackedSections.length && "IntersectionObserver" in window) {
+    const spyObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveNavHref(`#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: "-36% 0px -52% 0px", threshold: 0 }
+    );
+    trackedSections.forEach((sec) => spyObserver.observe(sec));
+  }
+
+  let resizeRaf = 0;
+  const scheduleNavSync = () => {
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      resyncNavIndicator();
+    });
   };
 
-  syncScrollspyFromViewport(true);
-  let spyRaf = 0;
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (spyRaf) return;
-      spyRaf = requestAnimationFrame(() => {
-        spyRaf = 0;
-        syncScrollspyFromViewport(false);
-      });
-    },
-    { passive: true }
-  );
-  window.addEventListener("resize", () => syncScrollspyFromViewport(true), { passive: true });
+  if ("ResizeObserver" in window && navDock) {
+    const navResizeObserver = new ResizeObserver(scheduleNavSync);
+    navResizeObserver.observe(navDock);
+    if (navDock.parentElement) navResizeObserver.observe(navDock.parentElement);
+  }
+
+  window.addEventListener("resize", scheduleNavSync, { passive: true });
+  window.addEventListener("pageshow", scheduleNavSync);
 
   primaryLinks.forEach((link) => {
     link.addEventListener("click", () => {
@@ -161,7 +226,7 @@
     });
   });
 
-  /* ---------- Anime.js Word-Mask Splitting & Motion Choreography ---------- */
+  /* ---------- Anime.js Word-Mask Splitting & Adaptive Performance Motion ---------- */
   const splitWordsForReveal = (heading) => {
     if (!heading || heading.dataset.splitDone === "true") return [];
     const fullText = heading.textContent.replace(/\s+/g, " ").trim();
@@ -209,17 +274,17 @@
   };
 
   if (hasAnime) {
-    // 1. Logo Introduction (animate wrapper so inner SVG rotate(-34) transforms stay intact)
+    // 1. Logo Introduction
     window.anime({
       targets: ".site-header .brand",
-      scale: [0.9, 1],
+      scale: [0.92, 1],
       opacity: [0, 1],
-      translateY: [6, 0],
-      duration: 540,
+      translateY: [5, 0],
+      duration: isCompact ? 360 : 480,
       easing: "easeOutExpo"
     });
 
-    // 2. Hero Text Mask Reveal + Staggered Entrance
+    // 2. Hero Text Mask Reveal + Non-blocking Entrance (keep hero stage immediately visible)
     const heroHeading = document.getElementById("hero-heading");
     const heroWords = splitWordsForReveal(heroHeading);
     const heroStaggerItems = document.querySelectorAll("[data-hero-stagger]");
@@ -229,10 +294,10 @@
     if (heroWords.length) {
       heroTimeline.add({
         targets: heroWords,
-        translateY: ["108%", "0%"],
+        translateY: ["104%", "0%"],
         opacity: [0, 1],
-        duration: 600,
-        delay: window.anime.stagger(40),
+        duration: isCompact ? 440 : 560,
+        delay: window.anime.stagger(isCompact ? 26 : 36),
         easing: "easeOutExpo"
       });
     }
@@ -240,41 +305,69 @@
       heroTimeline.add(
         {
           targets: heroStaggerItems,
-          translateY: [18, 0],
-          opacity: [0, 1],
-          duration: 540,
-          delay: window.anime.stagger(70),
-          easing: "easeOutCubic"
+          translateY: [isCompact ? 10 : 16, 0],
+          opacity: [0.15, 1],
+          duration: isCompact ? 360 : 480,
+          delay: isCompact ? 0 : window.anime.stagger(55),
+          easing: "easeOutCubic",
+          complete: () => heroStaggerItems.forEach((el) => el.style.removeProperty("transform"))
+        },
+        heroWords.length ? "-=340" : 0
+      );
+    }
+    if (heroStage && !isCompact) {
+      heroTimeline.add(
+        {
+          targets: heroStage,
+          translateY: [14, 0],
+          duration: 500,
+          easing: "easeOutCubic",
+          complete: () => heroStage.style.removeProperty("transform")
         },
         heroWords.length ? "-=400" : 0
       );
     }
-    if (heroStage) {
-      heroTimeline.add(
-        {
-          targets: heroStage,
-          translateY: [18, 0],
-          duration: 620,
-          easing: "easeOutCubic"
-        },
-        heroWords.length ? "-=460" : 0
-      );
+
+    // 3. Desktop-Only Ambient Floating Motif Circles (automatically pauses when offscreen)
+    const calloutBox = document.querySelector(".hero-callout-box");
+    if (!isCompact && calloutBox) {
+      const motifAnim = window.anime({
+        targets: ".hero-callout-box .motif-circle",
+        translateY: [-4, 4],
+        scale: [0.96, 1.05],
+        duration: 3000,
+        delay: window.anime.stagger(260),
+        direction: "alternate",
+        loop: true,
+        easing: "easeInOutSine",
+        autoplay: true
+      });
+
+      if ("IntersectionObserver" in window) {
+        const motifObserver = new IntersectionObserver(
+          (entries) => {
+            const visible = entries[0]?.isIntersecting;
+            if (visible) motifAnim.play();
+            else motifAnim.pause();
+          },
+          { threshold: 0.05 }
+        );
+        motifObserver.observe(calloutBox);
+      }
     }
 
-    // 3. Ambient Floating Motif Circles in Hero
-    window.anime({
-      targets: ".hero-callout-box .motif-circle",
-      translateY: () => window.anime.random(-5, 5),
-      translateX: () => window.anime.random(-4, 4),
-      scale: [0.95, 1.06],
-      duration: 2800,
-      delay: window.anime.stagger(250),
-      direction: "alternate",
-      loop: true,
-      easing: "easeInOutSine"
-    });
+    // 4. Snappy Scroll-Triggered Group Reveals (pre-triggered slightly before entering viewport)
+    const finalizeTargets = (targets) => {
+      targets.forEach((el) => {
+        el.style.opacity = "1";
+        el.style.removeProperty("transform");
+      });
+    };
 
-    // 4. Scroll-Triggered Staggered Animations via Anime.js
+    const cardDuration = isCompact ? 360 : 480;
+    const cardStagger = isCompact ? 28 : 48;
+    const cardLift = isCompact ? 14 : 24;
+
     const scrollGroups = [
       {
         root: ".services-deck",
@@ -282,12 +375,12 @@
         anim: (targets) =>
           window.anime({
             targets,
-            translateY: [30, 0],
-            opacity: [0, 1],
-            duration: 680,
-            delay: window.anime.stagger(70),
-            easing: "easeOutExpo",
-            complete: () => targets.forEach((el) => el.style.removeProperty("transform"))
+            translateY: [cardLift, 0],
+            opacity: [0.08, 1],
+            duration: cardDuration,
+            delay: window.anime.stagger(cardStagger),
+            easing: "easeOutCubic",
+            complete: () => finalizeTargets(targets)
           })
       },
       {
@@ -296,12 +389,12 @@
         anim: (targets) =>
           window.anime({
             targets,
-            translateX: [24, 0],
-            opacity: [0, 1],
-            duration: 640,
-            delay: window.anime.stagger(85),
-            easing: "easeOutExpo",
-            complete: () => targets.forEach((el) => el.style.removeProperty("transform"))
+            translateX: [isCompact ? 12 : 20, 0],
+            opacity: [0.08, 1],
+            duration: cardDuration,
+            delay: window.anime.stagger(isCompact ? 35 : 60),
+            easing: "easeOutCubic",
+            complete: () => finalizeTargets(targets)
           })
       },
       {
@@ -310,39 +403,27 @@
         anim: (targets) =>
           window.anime({
             targets,
-            translateX: [-20, 0],
-            opacity: [0, 1],
-            duration: 600,
-            delay: window.anime.stagger(75),
-            easing: "easeOutExpo",
-            complete: () => targets.forEach((el) => el.style.removeProperty("transform"))
+            translateX: [isCompact ? -10 : -18, 0],
+            opacity: [0.08, 1],
+            duration: cardDuration,
+            delay: window.anime.stagger(isCompact ? 30 : 50),
+            easing: "easeOutCubic",
+            complete: () => finalizeTargets(targets)
           })
       },
       {
         root: ".projects-grid",
         items: ".project-card",
-        anim: (targets) => {
+        anim: (targets) =>
           window.anime({
             targets,
-            translateY: [30, 0],
-            opacity: [0, 1],
-            duration: 700,
-            delay: window.anime.stagger(90),
-            easing: "easeOutExpo",
-            complete: () => targets.forEach((el) => el.style.removeProperty("transform"))
-          });
-          window.anime({
-            targets: ".project-card .preview-frame",
-            scale: [1.05, 1],
-            duration: 850,
-            delay: window.anime.stagger(90),
+            translateY: [cardLift, 0],
+            opacity: [0.08, 1],
+            duration: cardDuration,
+            delay: window.anime.stagger(isCompact ? 35 : 65),
             easing: "easeOutCubic",
-            complete: () =>
-              document
-                .querySelectorAll(".project-card .preview-frame")
-                .forEach((el) => el.style.removeProperty("transform"))
-          });
-        }
+            complete: () => finalizeTargets(targets)
+          })
       },
       {
         root: ".advantage-grid",
@@ -350,12 +431,12 @@
         anim: (targets) =>
           window.anime({
             targets,
-            translateY: [28, 0],
-            opacity: [0, 1],
-            duration: 660,
-            delay: window.anime.stagger(65),
-            easing: "easeOutExpo",
-            complete: () => targets.forEach((el) => el.style.removeProperty("transform"))
+            translateY: [cardLift, 0],
+            opacity: [0.08, 1],
+            duration: cardDuration,
+            delay: window.anime.stagger(cardStagger),
+            easing: "easeOutCubic",
+            complete: () => finalizeTargets(targets)
           })
       }
     ];
@@ -378,51 +459,56 @@
           obs.unobserve(entry.target);
         });
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+      { rootMargin: "0px 0px 90px 0px", threshold: 0.01 }
     );
 
     scrollGroups.forEach((group) => {
       const rootEl = document.querySelector(group.root);
       if (!rootEl) return;
       const rect = rootEl.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.92) {
+      if (rect.top < window.innerHeight * 0.98) {
         runGroup(group, rootEl);
       } else {
         groupObserver.observe(rootEl);
       }
     });
 
-    // 5. Masked Section Headline Reveals + Remaining [data-reveal] Blocks
-    const sectionHeadings = [...document.querySelectorAll("main section:not(#home) h2")];
+    // 5. Section Headline & Single Block Reveals (desktop word-mask, mobile crisp block slide)
     const headingWordsMap = new Map();
-    sectionHeadings.forEach((h2) => {
-      headingWordsMap.set(h2, splitWordsForReveal(h2));
-    });
+    if (!isCompact) {
+      document.querySelectorAll("main section:not(#home) h2").forEach((h2) => {
+        headingWordsMap.set(h2, splitWordsForReveal(h2));
+      });
+    }
 
     const revealedEls = new WeakSet();
     const revealSingle = (el) => {
       if (revealedEls.has(el)) return;
       revealedEls.add(el);
       el.classList.add("is-visible");
+
       const h2 = el.matches("h2") ? el : el.querySelector("h2");
-      const words = h2 ? headingWordsMap.get(h2) : null;
+      const words = !isCompact && h2 ? headingWordsMap.get(h2) : null;
 
       window.anime({
         targets: el,
-        translateY: [20, 0],
-        opacity: [0, 1],
-        duration: 620,
+        translateY: [isCompact ? 10 : 16, 0],
+        opacity: [0.15, 1],
+        duration: isCompact ? 340 : 480,
         easing: "easeOutCubic",
-        complete: () => el.style.removeProperty("transform")
+        complete: () => {
+          el.style.opacity = "1";
+          el.style.removeProperty("transform");
+        }
       });
 
       if (words?.length) {
         window.anime({
           targets: words,
-          translateY: ["105%", "0%"],
+          translateY: ["102%", "0%"],
           opacity: [0, 1],
-          duration: 680,
-          delay: window.anime.stagger(38),
+          duration: 540,
+          delay: window.anime.stagger(30),
           easing: "easeOutExpo"
         });
       }
@@ -437,7 +523,7 @@
           }
         });
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+      { rootMargin: "0px 0px 90px 0px", threshold: 0.01 }
     );
 
     document.querySelectorAll("[data-reveal]").forEach((el) => {
@@ -445,31 +531,30 @@
         return;
       }
       const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.92) {
+      if (rect.top < window.innerHeight * 0.98) {
         revealSingle(el);
       } else {
         singleObserver.observe(el);
       }
     });
 
-    // 6. Interactive Icon Spring on Service & Advantage Cards
-    document.querySelectorAll(".ref-service-card, .advantage-card").forEach((card) => {
-      const icon = card.querySelector(".motif-tile svg, .adv-tile svg");
-      if (!icon) return;
-      card.addEventListener("mouseenter", () => {
-        window.anime.remove(icon);
-        window.anime({
-          targets: icon,
-          scale: [1, 1.15, 1],
-          rotate: [0, -6, 0],
-          duration: 480,
-          easing: "easeOutElastic(1, .7)"
+    // 6. Desktop-Only Icon Spring & Cursor-Following Ambient Light
+    if (finePointerQuery.matches && !isCompact) {
+      document.querySelectorAll(".ref-service-card, .advantage-card").forEach((card) => {
+        const icon = card.querySelector(".motif-tile svg, .adv-tile svg");
+        if (!icon) return;
+        card.addEventListener("mouseenter", () => {
+          window.anime.remove(icon);
+          window.anime({
+            targets: icon,
+            scale: [1, 1.14, 1],
+            rotate: [0, -5, 0],
+            duration: 420,
+            easing: "easeOutElastic(1, .75)"
+          });
         });
       });
-    });
 
-    // 7. Subtle Cursor-Following Ambient Spotlight on Atmospheric Mesh Containers
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       document.querySelectorAll("[data-cursor-glow]").forEach((panel) => {
         let glowRaf = 0;
         panel.addEventListener(
@@ -503,11 +588,11 @@
             }
           });
         },
-        { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+        { rootMargin: "0px 0px 80px 0px", threshold: 0.01 }
       );
       revealTargets.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight * 0.95) el.classList.add("is-visible");
+        if (rect.top < window.innerHeight * 0.98) el.classList.add("is-visible");
         else revealObserver.observe(el);
       });
     }
@@ -717,13 +802,14 @@
       dialogBody.append(actions);
       projectDialog.showModal();
 
-      if (hasAnime) {
+      if (hasAnime && !isCompact) {
+        window.anime.remove(dialogBody.children);
         window.anime({
           targets: dialogBody.children,
-          translateY: [10, 0],
+          translateY: [8, 0],
           opacity: [0, 1],
-          duration: 380,
-          delay: window.anime.stagger(55),
+          duration: 300,
+          delay: window.anime.stagger(40),
           easing: "easeOutCubic"
         });
       }
