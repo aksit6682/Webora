@@ -1,907 +1,906 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Webora is a web design and development studio crafting modern, responsive websites, high-converting landing pages, and custom web applications tailored for growing businesses.">
-  <meta name="theme-color" content="#07122F">
-  <title>Webora — Your Web Partner | Web Design &amp; Development Studio</title>
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem('color-scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (_) { }
+  </script>
+  <meta name="description"
+    content="Webora designs and builds fast, responsive websites, landing pages, and custom web applications.">
+  <meta name="theme-color" id="themeColorMeta" content="#FFFFFF">
+  <title>Webora — Web Design &amp; Front-End Studio</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Instrument+Serif:ital@0;1&amp;family=Space+Mono:wght@400;700&amp;display=swap"
+    rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+    rel="stylesheet">
+  <link rel="stylesheet" href="tailwind.generated.css">
   <link rel="stylesheet" href="style.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js" crossorigin="anonymous"></script>
-  <script defer src="script.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="script.js" defer></script>
 </head>
-<body>
-  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+<body
+  class="bg-surface text-on-surface font-body antialiased selection:bg-secondary/30 selection:text-on-surface overflow-x-hidden">
+
+  <!-- Fixed Website-Wide Clean Uniform Ice-Blue & White Surface Backdrop + Water Ripple Canvas -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden ambient-nebula" aria-hidden="true">
+    <canvas id="webora-webgl-canvas" class="webgl-canvas"></canvas>
+  </div>
+
+  <!-- Fixed Scroll-Choreographed 3D Geometric Sculpture Canvas -->
+  <canvas id="webora-sculpture-canvas" class="sculpture-canvas" aria-hidden="true"></canvas>
+
+  <!-- Skip Link -->
+  <a href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-inverse-surface focus:text-inverse-on-surface focus:font-body focus:text-label-lg">
+    Skip to main content
+  </a>
 
   <!-- ==================== HEADER ==================== -->
-  <header class="site-header" id="siteHeader">
-    <div class="container header-inner">
-      <a class="brand" href="#home" aria-label="Webora home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 64 52" width="34" height="28" fill="none">
-            <defs>
-              <linearGradient id="navLogoA" x1="8" y1="6" x2="26" y2="46" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#08C8F2"/>
-                <stop offset="52%" stop-color="#087BFF"/>
-                <stop offset="100%" stop-color="#1747E8"/>
-              </linearGradient>
-              <linearGradient id="navLogoB" x1="26" y1="6" x2="45" y2="46" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#087BFF"/>
-                <stop offset="100%" stop-color="#0A2EA8"/>
-              </linearGradient>
-              <linearGradient id="navLogoC" x1="42" y1="4" x2="57" y2="24" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#08C8F2"/>
-                <stop offset="100%" stop-color="#1747E8"/>
-              </linearGradient>
-            </defs>
-            <rect x="11" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 17.25 24)" fill="url(#navLogoA)"/>
-            <rect x="28" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 34.25 24)" fill="url(#navLogoB)"/>
-            <path d="M40.5 7.5C39.6 6 40.7 4 42.5 4H54.5C56.3 4 57.4 6 56.5 7.5L50.5 17.8C49.6 19.3 47.4 19.3 46.5 17.8L40.5 7.5Z" fill="url(#navLogoC)"/>
-          </svg>
-        </span>
-        <span class="brand-text">Web<span class="brand-o">o</span>ra</span>
-      </a>
-
-      <nav class="primary-nav" aria-label="Primary">
-        <ul class="nav-dock" id="primaryNavList">
-          <li class="nav-indicator" id="navIndicator" aria-hidden="true"></li>
-          <li><a href="#home">Home</a></li>
-          <li><a href="#services">Services</a></li>
-          <li><a href="#process">Process</a></li>
-          <li><a href="#about">About</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#why-webora">Why Webora</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
-      </nav>
-
-      <div class="header-actions">
-        <a class="header-quick-link" href="https://wa.me/919282998111" target="_blank" rel="noopener noreferrer">
-          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5a7.5 7.5 0 0 0-6.4 11.4L2.5 17.5l3.7-1A7.5 7.5 0 1 0 10 2.5z"/></svg>
-          <span>WhatsApp</span>
-        </a>
-        <a class="btn btn-primary btn-sm header-cta" href="#contact">
-          <span class="btn-icon-circle" aria-hidden="true">
-            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+  <header id="siteHeader" class="sticky top-0 inset-x-0 z-40 pointer-events-none">
+    <div class="site-container pt-gutter-md pb-gutter-sm">
+      <div class="py-2 flex items-center justify-between gap-gutter-md">
+        <!-- Official Webora Logo (Left) -->
+        <a href="#home"
+          class="pointer-events-auto inline-flex items-center gap-gutter-sm shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-full pr-1"
+          aria-label="Webora home">
+          <span class="inline-flex items-center justify-center w-8 h-7" aria-hidden="true">
+            <svg viewBox="0 0 64 52" width="32" height="26" fill="none">
+              <defs>
+                <linearGradient id="navLogoA" x1="8" y1="6" x2="26" y2="46" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#08C8F2"></stop>
+                  <stop offset="52%" stop-color="#087BFF"></stop>
+                  <stop offset="100%" stop-color="#1747E8"></stop>
+                </linearGradient>
+                <linearGradient id="navLogoB" x1="26" y1="6" x2="45" y2="46" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#087BFF"></stop>
+                  <stop offset="100%" stop-color="#0A2EA8"></stop>
+                </linearGradient>
+                <linearGradient id="navLogoC" x1="42" y1="4" x2="57" y2="24" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#08C8F2"></stop>
+                  <stop offset="100%" stop-color="#1747E8"></stop>
+                </linearGradient>
+              </defs>
+              <rect x="11" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 17.25 24)"
+                fill="url(#navLogoA)"></rect>
+              <rect x="28" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 34.25 24)"
+                fill="url(#navLogoB)"></rect>
+              <path
+                d="M40.5 7.5C39.6 6 40.7 4 42.5 4H54.5C56.3 4 57.4 6 56.5 7.5L50.5 17.8C49.6 19.3 47.4 19.3 46.5 17.8L40.5 7.5Z"
+                fill="url(#navLogoC)"></path>
+            </svg>
           </span>
-          <span>Get Started</span>
+          <span class="font-headline text-headline-sm font-semibold tracking-[-0.02em] text-on-surface">
+            WeB<span class="text-secondary">O</span>ra
+          </span>
         </a>
-        <button
-          type="button"
-          class="menu-toggle"
-          id="drawerOpen"
-          aria-label="Open navigation menu"
-          aria-expanded="false"
-          aria-controls="mobileDrawer"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M4 7h16M4 12h16M10 17h10"/>
-          </svg>
-        </button>
+
+        <!-- Right-Aligned Navigation Links + Theme Toggle -->
+        <div class="pointer-events-auto flex items-center gap-5 lg:gap-7 shrink-0">
+          <nav class="hidden lg:flex items-center" aria-label="Primary">
+            <ul id="primaryNavList" class="flex items-center gap-6 xl:gap-7">
+              <li><a href="#home" data-nav-target="home" aria-current="location"
+                  class="nav-link inline-flex items-center px-1 py-1.5 font-body text-body-sm font-medium text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded">Home</a>
+              </li>
+              <li><a href="#services" data-nav-target="services"
+                  class="nav-link inline-flex items-center px-1 py-1.5 font-body text-body-sm font-medium text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded">Services</a>
+              </li>
+              <li><a href="#about" data-nav-target="about"
+                  class="nav-link inline-flex items-center px-1 py-1.5 font-body text-body-sm font-medium text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded">About</a>
+              </li>
+              <li><a href="#projects" data-nav-target="projects"
+                  class="nav-link inline-flex items-center px-1 py-1.5 font-body text-body-sm font-medium text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded">Projects</a>
+              </li>
+              <li><a href="#contact" data-nav-target="contact"
+                  class="nav-link inline-flex items-center px-1 py-1.5 font-body text-body-sm font-medium text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded">Contact</a>
+              </li>
+            </ul>
+          </nav>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="drawerOpen" aria-label="Open navigation menu" aria-expanded="false"
+              aria-controls="mobileDrawer"
+              class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-lowest/55 border border-outline-variant/85 text-on-surface hover:border-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+            </button>
+            <button type="button" id="themeToggleBtn"
+              class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-lowest/55 border border-outline-variant/85 text-on-surface hover:border-secondary hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="if-dark inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">light_mode</span>
+                <span class="sr-only">Switch to light theme</span>
+              </span>
+              <span class="if-light inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+                <span class="sr-only">Switch to dark theme</span>
+              </span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
   <!-- ==================== MOBILE DRAWER ==================== -->
-  <dialog class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
-    <div class="drawer-scroller">
-      <nav class="drawer-sheet" aria-label="Mobile">
-        <div class="drawer-head">
-          <a class="brand drawer-brand" href="#home">
-            <span class="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 64 52" width="32" height="26" fill="none">
-                <defs>
-                  <linearGradient id="drawerLogoA" x1="8" y1="6" x2="26" y2="46" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#08C8F2"/>
-                    <stop offset="52%" stop-color="#087BFF"/>
-                    <stop offset="100%" stop-color="#1747E8"/>
-                  </linearGradient>
-                  <linearGradient id="drawerLogoB" x1="26" y1="6" x2="45" y2="46" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#08C8F2"/>
-                    <stop offset="100%" stop-color="#1747E8"/>
-                  </linearGradient>
-                  <linearGradient id="drawerLogoC" x1="42" y1="4" x2="57" y2="24" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#08C8F2"/>
-                    <stop offset="100%" stop-color="#087BFF"/>
-                  </linearGradient>
-                </defs>
-                <rect x="11" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 17.25 24)" fill="url(#drawerLogoA)"/>
-                <rect x="28" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 34.25 24)" fill="url(#drawerLogoB)"/>
-                <path d="M40.5 7.5C39.6 6 40.7 4 42.5 4H54.5C56.3 4 57.4 6 56.5 7.5L50.5 17.8C49.6 19.3 47.4 19.3 46.5 17.8L40.5 7.5Z" fill="url(#drawerLogoC)"/>
-              </svg>
-            </span>
-            <span class="brand-text">Web<span class="brand-o">o</span>ra</span>
+  <dialog id="mobileDrawer" closedby="any" aria-label="Mobile navigation"
+    class="m-0 ml-auto h-full max-h-full w-full max-w-xs bg-surface-container-lowest/95 text-on-surface border-l border-outline-variant backdrop-blur-2xl p-gutter-lg">
+    <div class="flex flex-col justify-between h-full gap-gutter-xl">
+      <div>
+        <div class="flex items-center justify-between pb-gutter-lg border-b border-outline-variant">
+          <a href="#home" class="inline-flex items-center gap-gutter-sm drawer-nav-link">
+            <span class="font-headline text-headline-sm text-on-surface">WeB<span
+                class="text-secondary">O</span>ra</span>
           </a>
-          <button type="button" class="drawer-close" id="drawerClose" aria-label="Close navigation menu" autofocus>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M6 6l12 12M18 6L6 18"/>
-            </svg>
+          <button type="button" id="drawerClose" aria-label="Close navigation menu"
+            class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container border border-outline-variant text-on-surface">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
           </button>
         </div>
 
-        <ul class="drawer-links">
-          <li><a href="#home">Home</a></li>
-          <li><a href="#services">Services</a></li>
-          <li><a href="#process">Work Process</a></li>
-          <li><a href="#about">About Webora</a></li>
-          <li><a href="#projects">Selected Projects</a></li>
-          <li><a href="#why-webora">Why Choose Webora</a></li>
-          <li><a href="#contact">Contact</a></li>
+        <ul class="flex flex-col gap-gutter-xs pt-gutter-lg">
+          <li><a href="#home"
+              class="drawer-nav-link flex items-center min-h-[44px] px-gutter-md py-2.5 rounded-md font-title text-title-md text-on-surface hover:bg-surface-container">Home</a>
+          </li>
+          <li><a href="#services"
+              class="drawer-nav-link flex items-center min-h-[44px] px-gutter-md py-2.5 rounded-md font-title text-title-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Services</a>
+          </li>
+          <li><a href="#process"
+              class="drawer-nav-link flex items-center min-h-[44px] px-gutter-md py-2.5 rounded-md font-title text-title-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Process</a>
+          </li>
+          <li><a href="#about"
+              class="drawer-nav-link flex items-center min-h-[44px] px-gutter-md py-2.5 rounded-md font-title text-title-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container">About</a>
+          </li>
+          <li><a href="#projects"
+              class="drawer-nav-link flex items-center min-h-[44px] px-gutter-md py-2.5 rounded-md font-title text-title-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Projects</a>
+          </li>
+          <li><a href="#why-webora"
+              class="drawer-nav-link flex items-center min-h-[44px] px-gutter-md py-2.5 rounded-md font-title text-title-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Why
+              Webora</a></li>
+          <li><a href="#contact"
+              class="drawer-nav-link flex items-center min-h-[44px] px-gutter-md py-2.5 rounded-md font-title text-title-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container">Contact</a>
+          </li>
         </ul>
+      </div>
 
-        <div class="drawer-footer">
-          <p class="drawer-label">Direct Contact</p>
-          <a href="mailto:webora54@gmail.com" class="drawer-contact-link">webora54@gmail.com</a>
-          <a href="tel:+919282998111" class="drawer-contact-link">+91 92829 98111</a>
-          <a href="https://wa.me/919282998111" target="_blank" rel="noopener noreferrer" class="btn btn-primary drawer-cta">
-            <span>Chat on WhatsApp</span>
-            <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 15L15 5M7 5h8v8"/>
-            </svg>
-          </a>
-        </div>
-      </nav>
+      <div class="flex flex-col gap-gutter-xs pt-gutter-lg border-t border-outline-variant">
+        <span class="font-label text-label-md text-outline uppercase">Direct Contact</span>
+        <a href="mailto:webora54@gmail.com"
+          class="inline-flex items-center min-h-[40px] font-body text-body-sm text-on-surface hover:text-secondary">webora54@gmail.com</a>
+        <a href="tel:+919282998111" class="inline-flex items-center min-h-[40px] font-body text-body-sm text-on-surface-variant hover:text-secondary">+91
+          92829 98111</a>
+        <a href="https://wa.me/919282998111" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center min-h-[40px] font-body text-body-sm text-on-surface-variant hover:text-secondary">WhatsApp</a>
+      </div>
     </div>
   </dialog>
 
-  <main id="main-content" tabindex="-1">
+  <main id="main-content" class="relative z-10">
+
     <!-- ==================== HERO ==================== -->
-    <section class="hero-section" id="home" tabindex="-1">
-      <div class="container hero-header-grid">
-        <div class="hero-headline-col">
-          <h1 id="hero-heading" data-hero-split>
-            Build your digital<br>
-            <span>presence, </span><span class="text-gradient-blue">effortlessly</span>
+    <section id="home"
+      class="relative min-h-[calc(100svh-4rem)] md:min-h-[calc(100dvh-5.25rem)] flex flex-col justify-between pt-3 pb-6 sm:pt-5 md:py-16 overflow-x-clip">
+      <div class="site-container hero-scroll-stage relative z-10 flex-1 flex flex-col justify-evenly md:justify-between gap-2 md:gap-10">
+        <!-- Monumental Broken Editorial Display Title -->
+        <div class="flex flex-col items-center md:block gap-2.5 md:my-auto md:pt-8">
+          <div class="md:hidden">
+            <span class="project-kicker font-label text-label-sm uppercase">Webora Studio</span>
+          </div>
+          <h1 class="hero-stagger hero-delay-2 hero-title-mobile-scale font-headline font-bold text-display-hero text-on-surface tracking-[-0.038em] leading-[1.03] select-none text-center md:text-left text-balance">
+            <span class="block">Building</span>
+            <span class="block md:pl-[13%]"><span class="hero-space-accent webora-italic-gradient">spatial web</span></span>
+            <span class="block md:text-right">experiences.</span>
           </h1>
-          <div class="hero-cta-group" data-hero-stagger>
-            <a class="btn btn-primary btn-lg" href="#projects">
-              <span class="btn-icon-circle" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
-              </span>
-              <span>View My Work</span>
-            </a>
-            <a class="btn btn-secondary btn-lg" href="#contact">
-              <span>Let's Work Together</span>
-            </a>
-          </div>
         </div>
 
-        <aside class="hero-callout-box" aria-label="Studio overview" data-hero-stagger>
-          <p>
-            Webora designs and engineers fast, responsive websites, high-clarity landing pages, and custom web applications built to earn client trust.
+        <!-- Dedicated Mobile Open Focal Stage for 3D Liquid Sculpture (Zero Overlap) -->
+        <div id="heroMobileSculptureAnchor" class="hero-mobile-anchor md:hidden h-[clamp(195px,31svh,285px)] w-full shrink-0 pointer-events-none relative" aria-hidden="true"></div>
+
+        <!-- Clean Single-Row Studio Statement & Primary Exploration CTA -->
+        <div class="hero-stagger hero-delay-3 flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 pt-1 md:pt-4 pb-1 md:pb-0 text-center md:text-left">
+          <p class="font-body text-body-md sm:text-body-lg text-on-surface-variant max-w-[33ch] mx-auto md:mx-0 leading-[1.58] text-pretty">
+            Bespoke websites and <strong class="font-semibold webora-blue-accent">interactive front-end engineering</strong> from Guwahati.
           </p>
-          <div class="motif-emblem" aria-hidden="true">
-            <span class="motif-circle motif-c1"></span>
-            <span class="motif-circle motif-c2"></span>
-            <span class="motif-circle motif-c3"></span>
-            <span class="motif-circle motif-c4"></span>
-          </div>
-        </aside>
-      </div>
-
-      <!-- Rounded Atmospheric Mesh Window -->
-      <div class="container hero-stage-wrap">
-        <div class="hero-mesh-stage" data-cursor-glow data-hero-stage>
-          <div class="mesh-grain" aria-hidden="true"></div>
-          <div class="mesh-cursor-glow" aria-hidden="true"></div>
-          <div class="hero-glass-shell" id="heroParallaxShell">
-            <div class="glass-shell-top">
-              <div class="shell-brand">
-                <span class="shell-dot" aria-hidden="true"></span>
-                <span>Webora Studio Workspace</span>
-              </div>
-              <div class="shell-controls">
-                <div class="viewport-pills" role="group" aria-label="Hero preview layout mode">
-                  <button type="button" class="vp-pill is-active" data-stage-mode="desktop" aria-pressed="true">Desktop</button>
-                  <button type="button" class="vp-pill" data-stage-mode="mobile" aria-pressed="false">Mobile</button>
-                </div>
-                <span class="shell-account-label">Your Web Partner</span>
-              </div>
-            </div>
-
-            <div class="glass-shell-body" id="heroStagePreview" data-mode="desktop">
-              <div class="shell-featured-card">
-                <div class="shell-card-copy">
-                  <span class="shell-tag">CORE STUDIO FOCUS</span>
-                  <p class="shell-title">Modern Web Design &amp; Front-End Engineering</p>
-                  <p class="shell-sub">Clean architecture, mobile-first precision, and purposeful user flows built around your business goals.</p>
-                </div>
-                <div class="shell-bars" aria-hidden="true">
-                  <span></span><span></span><span></span>
-                </div>
-              </div>
-
-              <div class="shell-split-row">
-                <div class="shell-subcard">
-                  <span class="shell-sub-kicker">01 · CLARITY</span>
-                  <strong>Business &amp; Portfolio Sites</strong>
-                  <div class="shell-skeleton" aria-hidden="true"><span></span><span></span></div>
-                </div>
-                <div class="shell-subcard">
-                  <span class="shell-sub-kicker">02 · CRAFT</span>
-                  <strong>Custom Web Apps &amp; Redesigns</strong>
-                  <div class="shell-skeleton" aria-hidden="true"><span></span><span></span></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== SERVICES (Atmospheric Mesh + Elevated Cards) ==================== -->
-    <section class="section services-section" id="services" tabindex="-1">
-      <div class="container">
-        <div class="section-intro-row" data-reveal>
-          <div>
-            <p class="section-kicker">01 / SERVICES</p>
-            <h2>Tailored web solutions built for <span class="text-gradient-blue">modern growth</span></h2>
-          </div>
-          <p class="section-lead">
-            From your first company website to complete interface overhauls and ongoing technical care, every build is crafted for clarity, speed, and responsiveness.
-          </p>
-        </div>
-
-        <div class="mesh-card-stage" data-cursor-glow>
-          <div class="mesh-grain" aria-hidden="true"></div>
-          <div class="mesh-cursor-glow" aria-hidden="true"></div>
-          <div class="services-deck">
-            <article class="ref-service-card" data-reveal>
-              <div class="ref-card-head">
-                <h3>Business Website Development</h3>
-                <p>Credible company websites structured to present your services clearly, build client trust, and turn visitors into enquiries.</p>
-              </div>
-              <div class="ref-card-foot">
-                <div class="motif-tile motif-tile-1" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M3 9h18M8 21h8M12 18v3"/></svg>
-                </div>
-                <div class="card-pill-tags">
-                  <span>Company Profile</span>
-                  <span>Service Pages</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="ref-service-card" data-reveal>
-              <div class="ref-card-head">
-                <h3>Portfolio Website Development</h3>
-                <p>Polished personal and creative portfolios engineered to highlight your case studies, skills, and capabilities with memorable polish.</p>
-              </div>
-              <div class="ref-card-foot">
-                <div class="motif-tile motif-tile-2" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="18" height="8" rx="1.5"/></svg>
-                </div>
-                <div class="card-pill-tags">
-                  <span>Case Studies</span>
-                  <span>Personal Brand</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="ref-service-card" data-reveal>
-              <div class="ref-card-head">
-                <h3>Landing Page Design</h3>
-                <p>Focused, persuasive single-page experiences crafted around one clear offering, product showcase, or campaign call-to-action.</p>
-              </div>
-              <div class="ref-card-foot">
-                <div class="motif-tile motif-tile-3" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-                </div>
-                <div class="card-pill-tags">
-                  <span>Lead Capture</span>
-                  <span>Fast Load</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="ref-service-card" data-reveal>
-              <div class="ref-card-head">
-                <h3>Responsive Website Design</h3>
-                <p>Fluid, mobile-first layouts tested across smartphones, tablets, laptops, and desktop monitors with zero layout breakage.</p>
-              </div>
-              <div class="ref-card-foot">
-                <div class="motif-tile motif-tile-1" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="13" height="10" rx="2"/><rect x="17" y="8" width="5" height="11" rx="1.2"/><path d="M6 19h7"/></svg>
-                </div>
-                <div class="card-pill-tags">
-                  <span>Mobile-First</span>
-                  <span>Accessible UI</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="ref-service-card" data-reveal>
-              <div class="ref-card-head">
-                <h3>Website Redesign</h3>
-                <p>Modernize outdated layouts into cohesive, trustworthy digital experiences with refined typography, cleaner hierarchy, and mobile polish.</p>
-              </div>
-              <div class="ref-card-foot">
-                <div class="motif-tile motif-tile-2" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/><path d="M4 20v-4.5h4.5"/></svg>
-                </div>
-                <div class="card-pill-tags">
-                  <span>UI Overhaul</span>
-                  <span>UX Cleanup</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="ref-service-card" data-reveal>
-              <div class="ref-card-head">
-                <h3>Website Maintenance</h3>
-                <p>Ongoing content updates, layout refinements, performance hygiene, and dependable support to keep your site running smoothly.</p>
-              </div>
-              <div class="ref-card-foot">
-                <div class="motif-tile motif-tile-3" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-3.5 7-9V6l-7-3-7 3v7c0 5.5 7 9 7 9z"/><path d="M9.5 12l2 2 3.5-4"/></svg>
-                </div>
-                <div class="card-pill-tags">
-                  <span>Updates</span>
-                  <span>Site Care</span>
-                </div>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <div class="pricing-callout" data-reveal>
-          <div class="pricing-callout-copy">
-            <strong>Transparent starting point for small businesses</strong>
-            <p>Focused website projects can start from ₹3,000, scoped honestly around your pages, features, and hosting requirements.</p>
-          </div>
-          <a class="btn btn-primary" href="#contact">
-            <span class="btn-icon-circle" aria-hidden="true">
-              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
-            </span>
-            <span>Request a Quote</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== WORK PROCESS (Reference 00:03–00:04 Split List) ==================== -->
-    <section class="section process-section" id="process" tabindex="-1">
-      <div class="container process-split">
-        <div class="process-left" data-reveal>
-          <p class="section-kicker">02 / WORK PROCESS</p>
-          <h2>How Webora Works:</h2>
-          <p class="process-intro">
-            A clear four-step workflow designed so you always know what we are building, what feedback is needed, and when your site launches.
-          </p>
-          <a class="btn btn-primary" href="#projects">
-            <span class="btn-icon-circle" aria-hidden="true">
-              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
-            </span>
-            <span>Explore Projects</span>
-          </a>
-        </div>
-
-        <ol class="process-rows" data-reveal>
-          <li class="process-row">
-            <span class="process-step-num">01</span>
-            <div class="process-row-body">
-              <h3>Understanding Client Requirements</h3>
-              <p>We discuss your business goals, target audience, required pages, and brand direction before starting design.</p>
-            </div>
-          </li>
-          <li class="process-row">
-            <span class="process-step-num">02</span>
-            <div class="process-row-body">
-              <h3>Planning &amp; Designing</h3>
-              <p>We map out the site structure, typography, color hierarchy, and responsive layouts tailored to your identity.</p>
-            </div>
-          </li>
-          <li class="process-row">
-            <span class="process-step-num">03</span>
-            <div class="process-row-body">
-              <h3>Development &amp; Testing</h3>
-              <p>We write clean HTML, CSS, and JavaScript, then test interactions, speed, and responsiveness across devices.</p>
-            </div>
-          </li>
-          <li class="process-row">
-            <span class="process-step-num">04</span>
-            <div class="process-row-body">
-              <h3>Final Delivery</h3>
-              <p>After your review and final refinements, we prepare deployment and hand over a fast, launch-ready website.</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- ==================== ABOUT (Atmospheric Gradient Statement — Reference 00:04 & 00:09) ==================== -->
-    <section class="section about-mesh-section" id="about" tabindex="-1" data-cursor-glow>
-      <div class="mesh-grain" aria-hidden="true"></div>
-      <div class="mesh-cursor-glow" aria-hidden="true"></div>
-      <div class="container about-mesh-inner">
-        <div class="about-statement" data-reveal>
-          <p class="section-kicker section-kicker-cyan">03 / ABOUT WEBORA</p>
-          <h2>We Believe in Purposeful, High-Trust Web Craft</h2>
-        </div>
-
-        <div class="about-detail-grid">
-          <div class="about-pillars-mini" data-reveal>
-            <div class="about-mini-pill">
-              <span class="mini-pill-dot" aria-hidden="true"></span>
-              <span>Quality &amp; Clean Engineering</span>
-            </div>
-            <div class="about-mini-pill">
-              <span class="mini-pill-dot" aria-hidden="true"></span>
-              <span>Creative, Non-Template Design</span>
-            </div>
-            <div class="about-mini-pill">
-              <span class="mini-pill-dot" aria-hidden="true"></span>
-              <span>Reliable Direct Communication</span>
-            </div>
-            <div class="about-mini-pill">
-              <span class="mini-pill-dot" aria-hidden="true"></span>
-              <span>Client Satisfaction First</span>
-            </div>
-          </div>
-
-          <div class="about-copy-col" data-reveal>
-            <h3>About Us</h3>
-            <p>
-              Your website is often the first conversation a potential customer has with your business. At Webora, we focus on building modern, responsive, user-friendly websites that communicate clearly and feel genuinely trustworthy.
-            </p>
-            <p>
-              Based in Guwahati, Assam, Webora works directly with businesses, startups, and independent professionals from planning to deployment — prioritizing visual craft, reliability, and practical results over cookie-cutter templates.
-            </p>
-            <a class="btn btn-glass-white" href="#contact">
-              <span class="btn-icon-circle-dark" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
-              </span>
-              <span>Work With Webora</span>
+          <div class="flex items-center justify-center md:justify-start gap-3 shrink-0">
+            <a href="#projects"
+              class="webora-btn-primary hero-mobile-cta inline-flex items-center justify-center gap-2 w-full max-w-[248px] md:w-auto min-h-[48px] px-7 py-3 rounded-full font-body font-semibold text-label-lg">
+              <span>Explore Work</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_downward</span>
             </a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PROJECTS (Reference 3-Card Elevated Showcase) ==================== -->
-    <section class="section projects-section" id="projects" tabindex="-1">
-      <div class="container">
-        <div class="section-center-head" data-reveal>
-          <p class="section-kicker">04 / SELECTED PROJECTS</p>
-          <h2>Work built across <span class="text-gradient-blue">real industries</span></h2>
-          <p class="section-center-sub">
-            Three real projects spanning corporate advisory, healthcare technology, and community eldercare — presented with honest links to live apps, source repositories, and case details.
+    <!-- ==================== 01 / SERVICES — INTERACTIVE 3D SPATIAL EXPLORER ==================== -->
+    <section id="services" class="py-section lg:py-section-lg scroll-mt-24 relative">
+      <div class="site-container flex flex-col gap-7 lg:gap-12">
+        <div class="reveal-item relative z-10 flex flex-col gap-3 pb-gutter-xs lg:pb-gutter-sm">
+          <h2 class="font-headline text-headline-lg-mobile md:text-display-md text-on-surface text-balance">
+            Focused craft,<br>built for <span class="webora-italic-gradient">every device</span>
+          </h2>
+          <p class="lg:hidden font-body text-body-md text-on-surface-variant max-w-[44ch] text-pretty">
+            Custom-built websites, landing pages, and technical maintenance engineered for clarity and speed.
           </p>
         </div>
 
-        <div class="projects-grid">
-          <!-- Project 1: ECG -->
-          <article class="project-card" data-reveal>
-            <div class="project-preview project-preview-ecg">
-              <div class="preview-chrome">
-                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-                <span class="preview-url">elevate-consulting-website</span>
-                <span class="preview-status preview-status-repo">GitHub Repo</span>
-              </div>
-              <div class="preview-frame">
-                <img
-                  src="assets/ecg-preview-960.jpg"
-                  srcset="assets/ecg-preview-480.jpg 480w, assets/ecg-preview-960.jpg 960w"
-                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 360px"
-                  alt="Desktop homepage interface of the Elevate Consulting Group website showing executive advisory headline, navigation, and corporate collaboration photography"
-                  width="960"
-                  height="600"
-                  loading="lazy"
-                  decoding="async"
-                >
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <!-- Left Clean Services Showcase Frame (Desktop Split Stage) -->
+          <div class="hidden lg:block lg:col-span-6 lg:sticky lg:top-24">
+            <div id="serviceSpatialStage"
+              class="service-stage-card relative rounded-[18px] border border-outline-variant/50 overflow-hidden">
+              <!-- Aspect-Locked Rounded Showcase Image Deck -->
+              <div id="servicePhotoPortal" class="service-photo-portal">
+                <picture class="service-photo-slide" data-photo-index="0" data-slide-active="true">
+                  <img src="public/images/service-business.webp" loading="lazy" decoding="async" width="1280" height="800"
+                    alt="Alder & Co. modern B2B corporate advisory homepage showing structured navigation, blue typography, practice metrics, and architectural interior photography"
+                    class="service-photo-img w-full h-full object-cover object-top">
+                </picture>
+                <picture class="service-photo-slide" data-photo-index="1" data-slide-active="false">
+                  <img src="public/images/service-portfolio.webp" loading="lazy" decoding="async" width="1280" height="800"
+                    alt="Creative agency portfolio website interface with editorial typography and portrait showcase"
+                    class="service-photo-img w-full h-full object-cover object-center">
+                </picture>
+                <picture class="service-photo-slide" data-photo-index="2" data-slide-active="false">
+                  <img src="public/images/service-landing.webp" loading="lazy" decoding="async" width="1280" height="800"
+                    alt="LaunchPad product landing page featuring high-contrast hero headline, navigation, and telemetry strip"
+                    class="service-photo-img w-full h-full object-cover object-top">
+                </picture>
+                <picture class="service-photo-slide" data-photo-index="3" data-slide-active="false">
+                  <img src="public/images/service-responsive.webp" loading="lazy" decoding="async" width="1280" height="800"
+                    alt="Laptop and smartphone workspace setup for multi-screen responsive testing"
+                    class="service-photo-img w-full h-full object-cover object-center">
+                </picture>
+                <picture class="service-photo-slide" data-photo-index="4" data-slide-active="false">
+                  <img src="public/images/service-redesign.webp" loading="lazy" decoding="async" width="1280" height="800"
+                    alt="Interface wireframe planning on a digital tablet for a structured website redesign"
+                    class="service-photo-img w-full h-full object-cover object-center">
+                </picture>
+                <picture class="service-photo-slide" data-photo-index="5" data-slide-active="false">
+                  <img src="public/images/service-maintenance.webp" loading="lazy" decoding="async" width="1280" height="800"
+                    alt="Clean front-end code editor and desktop browser preview for ongoing website maintenance"
+                    class="service-photo-img w-full h-full object-cover object-center">
+                </picture>
               </div>
             </div>
+          </div>
 
-            <div class="project-body">
-              <div class="project-meta">
-                <span class="project-category">Corporate Website</span>
-                <span class="project-num">01</span>
-              </div>
-              <h3>ECG (Elevate Consulting Group)</h3>
-              <p class="project-desc">
-                A corporate advisory website built to showcase recruitment solutions, sector hiring expertise, and corporate wellness programs with executive polish.
-              </p>
-
-              <div class="project-actions">
-                <a class="btn btn-primary btn-sm" href="https://github.com/aksit6682/elevate-consulting-website" target="_blank" rel="noopener noreferrer">
-                  <span>View Source</span>
-                  <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15L15 5M7 5h8v8"/></svg>
-                </a>
-                <button type="button" class="btn btn-outline btn-sm" data-project-modal="ecg">
-                  Case Details
+          <!-- Right Interactive Service Selector Tracks (Desktop List / Mobile Visual Showcase Cards) -->
+          <div class="lg:col-span-6 flex flex-col">
+            <ul id="serviceExplorerList" class="services-responsive-grid divide-y divide-outline-variant/70 border-y border-outline-variant/70">
+              <li class="service-item" data-service-index="0" data-active="true">
+                <div class="lg:hidden rounded-xl overflow-hidden aspect-[16/10] mb-3 border border-outline-variant/45">
+                  <img src="public/images/service-business.webp" loading="lazy" decoding="async" width="1280" height="800"
+                    alt="Modern corporate advisory business website preview"
+                    class="w-full h-full object-cover object-top">
+                </div>
+                <button type="button" aria-expanded="true"
+                  class="service-row-btn w-full min-h-[48px] py-3 md:py-5 flex items-baseline gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Business Websites</span>
                 </button>
-              </div>
-
-              <ul class="project-features" aria-label="ECG key features">
-                <li>Executive typography &amp; tailored advisory visual identity</li>
-                <li>Dedicated sections for Recruitment, Wellness &amp; Offerings</li>
-                <li>Responsive layout with clean mobile &amp; contact navigation</li>
-              </ul>
-            </div>
-          </article>
-
-          <!-- Project 2: MedChat -->
-          <article class="project-card" data-reveal>
-            <div class="project-preview project-preview-medchat">
-              <div class="preview-chrome">
-                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-                <span class="preview-url">medchat-hoii.onrender.com</span>
-                <span class="preview-status preview-status-live">
-                  <i aria-hidden="true"></i>Live App
-                </span>
-              </div>
-              <div class="preview-frame preview-mockup-medchat" role="img" aria-label="Interface mockup of MedChat healthcare chatbot showing T1 Thyroid model badge, multilingual selector, lab report input, and clinical assessment response">
-                <div class="med-ui-header">
-                  <div class="med-ui-brand">
-                    <span class="med-ui-dot" aria-hidden="true"></span>
-                    <strong>Med<span>Chat</span></strong>
-                  </div>
-                  <div class="med-ui-pills">
-                    <span class="med-pill-lang">EN / हिं / অ / বা</span>
-                    <span class="med-pill-model">T1 · Thyroid</span>
+                <div class="service-panel">
+                  <div class="service-panel-inner">
+                    <p class="font-body text-body-sm lg:text-body-md text-on-surface-variant pb-4 lg:pb-5 max-w-[50ch]">
+                      Company sites structured to present your offering clearly and turn visitors into direct enquiries.
+                    </p>
                   </div>
                 </div>
-                <div class="med-ui-thread">
-                  <div class="med-msg-user">46F, TSH 14.2, TT4 48, T3 1.0, FTI 51</div>
-                  <div class="med-msg-bot">
-                    <strong>T1 Model Assessment</strong>
-                    <p>Elevated TSH (14.2) with low TT4 &amp; FTI aligns with hypothyroid indicators. Recommend reviewing with your physician.</p>
-                    <div class="med-msg-chips">
-                      <span>Clinician mode</span>
-                      <span>Lab photo upload</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="med-ui-composer">
-                  <span>Type your results or ask a question...</span>
-                  <b>↑</b>
-                </div>
-              </div>
-            </div>
+              </li>
 
-            <div class="project-body">
-              <div class="project-meta">
-                <span class="project-category">Healthcare Web Application</span>
-                <span class="project-num">02</span>
-              </div>
-              <h3>MedChat</h3>
-              <p class="project-desc">
-                A healthcare-focused conversational web app that interprets thyroid blood test markers via a custom Python model and answers patient questions clearly.
-              </p>
-
-              <div class="project-actions">
-                <a class="btn btn-primary btn-sm" href="https://medchat-hoii.onrender.com" target="_blank" rel="noopener noreferrer">
-                  <span>View Project</span>
-                  <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15L15 5M7 5h8v8"/></svg>
-                </a>
-                <button type="button" class="btn btn-outline btn-sm" data-project-modal="medchat">
-                  Case Details
+              <li class="service-item" data-service-index="1" data-active="false">
+                <div class="lg:hidden rounded-xl overflow-hidden aspect-[16/10] mb-3 border border-outline-variant/45">
+                  <img src="public/images/service-portfolio.webp" loading="lazy" decoding="async" width="1280" height="800"
+                    alt="Creative portfolio website preview"
+                    class="w-full h-full object-cover object-center">
+                </div>
+                <button type="button" aria-expanded="false"
+                  class="service-row-btn w-full min-h-[48px] py-3 md:py-5 flex items-baseline gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Portfolio Websites</span>
                 </button>
-              </div>
-
-              <ul class="project-features" aria-label="MedChat key features">
-                <li>Conversational UI powered by a trained T1 thyroid model</li>
-                <li>Multilingual support: English, Hindi, Assamese &amp; Bengali</li>
-                <li>Lab report image upload &amp; Clinician Mode for batch triage</li>
-              </ul>
-            </div>
-          </article>
-
-          <!-- Project 3: Silver Guardian -->
-          <article class="project-card" data-reveal>
-            <div class="project-preview project-preview-silver">
-              <div class="preview-chrome">
-                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-                <span class="preview-url">silver-guardian · prototype</span>
-                <span class="preview-status preview-status-concept">Concept</span>
-              </div>
-              <div class="preview-frame preview-mockup-silver" role="img" aria-label="Interface mockup of Silver Guardian Xhojag Bondhu eldercare readiness platform showing 1-tap Assam 108 and 112 emergency dialers, 5-Line Life Script, and volunteer buddy ETA">
-                <div class="sg-ui-top">
-                  <div>
-                    <small>XHOJAG BONDHU · GUWAHATI</small>
-                    <strong>Silver Guardian</strong>
-                  </div>
-                  <span class="sg-badge">1:1 Buddy</span>
-                </div>
-                <div class="sg-ui-dialers">
-                  <div class="sg-dial sg-dial-red">
-                    <strong>108</strong>
-                    <span>Ambulance</span>
-                  </div>
-                  <div class="sg-dial sg-dial-teal">
-                    <strong>112</strong>
-                    <span>Police</span>
-                  </div>
-                  <div class="sg-dial sg-dial-amber">
-                    <strong>1090</strong>
-                    <span>Senior Help</span>
+                <div class="service-panel">
+                  <div class="service-panel-inner">
+                    <p class="font-body text-body-sm lg:text-body-md text-on-surface-variant pb-4 lg:pb-5 max-w-[50ch]">
+                      Personal and creative portfolios tailored to highlight case studies and selected work cleanly.
+                    </p>
                   </div>
                 </div>
-                <div class="sg-ui-script">
-                  <small>5-LINE LIFE SCRIPT · READY</small>
-                  <p>1. Unlock grille &amp; gate → 2. Read address &amp; symptom → 3. Alert paired youth buddy (4–6 min ETA)</p>
+              </li>
+
+              <li class="service-item" data-service-index="2" data-active="false">
+                <div class="lg:hidden rounded-xl overflow-hidden aspect-[16/10] mb-3 border border-outline-variant/45">
+                  <img src="public/images/service-landing.webp" loading="lazy" decoding="async" width="1280" height="800"
+                    alt="LaunchPad landing page preview"
+                    class="w-full h-full object-cover object-top">
                 </div>
-              </div>
-            </div>
-
-            <div class="project-body">
-              <div class="project-meta">
-                <span class="project-category">Community Eldercare Concept</span>
-                <span class="project-num">03</span>
-              </div>
-              <h3>Silver Guardian</h3>
-              <p class="project-desc">
-                A community eldercare emergency readiness platform concept (Xhojag Bondhu) designed for older adults living alone in Guwahati to stay safe and connected.
-              </p>
-
-              <div class="project-actions">
-                <button type="button" class="btn btn-primary btn-sm" data-project-modal="silver">
-                  <span>View Case Study</span>
+                <button type="button" aria-expanded="false"
+                  class="service-row-btn w-full min-h-[48px] py-3 md:py-5 flex items-baseline gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Landing Pages</span>
                 </button>
-                <a class="btn btn-outline btn-sm" href="#contact">
-                  <span>Request Walkthrough</span>
-                </a>
-              </div>
+                <div class="service-panel">
+                  <div class="service-panel-inner">
+                    <p class="font-body text-body-sm lg:text-body-md text-on-surface-variant pb-4 lg:pb-5 max-w-[50ch]">
+                      Single-page layouts focused around one clear product, launch, or campaign goal.
+                    </p>
+                  </div>
+                </div>
+              </li>
 
-              <ul class="project-features" aria-label="Silver Guardian key features">
-                <li>High-contrast 1-tap Assam 108 / 112 / 1090 emergency access</li>
-                <li>Rehearsed readiness protocol &amp; 5-Line Life Script dispatch guide</li>
-                <li>GPS landmark sharing &amp; Youth Volunteer Buddy coordination</li>
-              </ul>
+              <li class="service-item" data-service-index="3" data-active="false">
+                <div class="lg:hidden rounded-xl overflow-hidden aspect-[16/10] mb-3 border border-outline-variant/45">
+                  <img src="public/images/service-responsive.webp" loading="lazy" decoding="async" width="1280" height="800"
+                    alt="Responsive multi-device laptop and mobile preview"
+                    class="w-full h-full object-cover object-center">
+                </div>
+                <button type="button" aria-expanded="false"
+                  class="service-row-btn w-full min-h-[48px] py-3 md:py-5 flex items-baseline gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Responsive Design</span>
+                </button>
+                <div class="service-panel">
+                  <div class="service-panel-inner">
+                    <p class="font-body text-body-sm lg:text-body-md text-on-surface-variant pb-4 lg:pb-5 max-w-[50ch]">
+                      Mobile-first layouts tested across phones, tablets, laptops, and desktop monitors.
+                    </p>
+                  </div>
+                </div>
+              </li>
+
+              <li class="service-item" data-service-index="4" data-active="false">
+                <div class="lg:hidden rounded-xl overflow-hidden aspect-[16/10] mb-3 border border-outline-variant/45">
+                  <img src="public/images/service-redesign.webp" loading="lazy" decoding="async" width="1280" height="800"
+                    alt="Website interface redesign planning on tablet"
+                    class="w-full h-full object-cover object-center">
+                </div>
+                <button type="button" aria-expanded="false"
+                  class="service-row-btn w-full min-h-[48px] py-3 md:py-5 flex items-baseline gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Website Redesign</span>
+                </button>
+                <div class="service-panel">
+                  <div class="service-panel-inner">
+                    <p class="font-body text-body-sm lg:text-body-md text-on-surface-variant pb-4 lg:pb-5 max-w-[50ch]">
+                      Modernizing dated interfaces with stronger typography, hierarchy, and mobile polish.
+                    </p>
+                  </div>
+                </div>
+              </li>
+
+              <li class="service-item" data-service-index="5" data-active="false">
+                <div class="lg:hidden rounded-xl overflow-hidden aspect-[16/10] mb-3 border border-outline-variant/45">
+                  <img src="public/images/service-maintenance.webp" loading="lazy" decoding="async" width="1280" height="800"
+                    alt="Website performance monitoring and maintenance workspace"
+                    class="w-full h-full object-cover object-center">
+                </div>
+                <button type="button" aria-expanded="false"
+                  class="service-row-btn w-full min-h-[48px] py-3 md:py-5 flex items-baseline gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Ongoing Maintenance</span>
+                </button>
+                <div class="service-panel">
+                  <div class="service-panel-inner">
+                    <p class="font-body text-body-sm lg:text-body-md text-on-surface-variant pb-4 lg:pb-5 max-w-[50ch]">
+                      Content updates, layout refinements, and performance hygiene to keep live sites reliable.
+                    </p>
+                  </div>
+                </div>
+              </li>
+            </ul>
+
+            <div class="mt-6 lg:mt-0 pt-5 lg:pt-6 max-lg:glass-panel max-lg:rounded-2xl max-lg:border max-lg:border-outline-variant/60 max-lg:p-4 flex flex-wrap items-baseline justify-between gap-2 sm:gap-4">
+              <strong class="font-headline text-title-lg text-on-surface">Starting from <span class="webora-blue-accent font-bold">₹3,000</span></strong>
+              <p class="font-body text-body-sm text-on-surface-variant">Scoped around pages, features, and hosting.</p>
             </div>
-          </article>
+          </div>
         </div>
-
-        <p class="projects-footnote">
-          <strong>Transparency note:</strong> Live links are included only where a working public deployment exists (MedChat — initial load may take a moment on free-tier hosting). ECG links to its public GitHub repository, and Silver Guardian is presented as a prototype case study.
-        </p>
       </div>
     </section>
 
-    <!-- ==================== WHY CHOOSE WEBORA (Reference 00:14–00:21 Advantage Deck) ==================== -->
-    <section class="section advantage-section" id="why-webora" tabindex="-1">
-      <div class="container">
-        <div class="advantage-header" data-reveal>
-          <p class="section-kicker section-kicker-cyan">05 / WHY CHOOSE WEBORA</p>
-          <h2>The Advantage of <span class="text-gradient-cyan">Webora</span></h2>
-          <p class="advantage-sub">
-            Agency-level design discipline paired with direct communication — focused on details that make your website dependable and conversion-ready.
+    <!-- ==================== 02 / WORK PROCESS — CONNECTED JOURNEY ==================== -->
+    <section id="process" class="editorial-band border-y border-outline-variant/60 py-section lg:py-section-lg scroll-mt-24 relative z-10">
+      <div class="site-container flex flex-col gap-12">
+        <div class="reveal-item">
+          <h2 class="font-headline text-headline-lg-mobile md:text-display-md text-on-surface">
+            How we <span class="webora-italic-gradient">work</span>
+          </h2>
+        </div>
+
+        <!-- Connected Interactive Track -->
+        <div id="processJourney" class="relative pt-2">
+          <div class="hidden lg:block relative h-1 bg-outline-variant/60 rounded-full mb-8 overflow-hidden" aria-hidden="true">
+            <div id="journeyLineFill" class="journey-line-progress h-full w-full bg-gradient-to-r from-[#0756C9] via-[#1677F2] to-[#08C8F2]" style="transform: scaleX(0.25);"></div>
+          </div>
+
+          <ol class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6 lg:gap-6">
+            <li class="journey-step cursor-pointer max-md:glass-panel max-md:rounded-xl max-md:border max-md:border-outline-variant/60 max-md:p-4" data-process-step="0" data-step-active="true">
+              <div class="flex items-center gap-3 pb-2.5">
+                <span class="journey-dot w-3 h-3 rounded-full border-2 border-primary bg-primary transition-all duration-state-change"></span>
+              </div>
+              <h3 class="font-headline text-headline-sm text-on-surface pb-1">Discovery &amp; Scope</h3>
+              <p class="font-body text-body-sm text-on-surface-variant leading-relaxed">Align goals, pages, and direction.</p>
+            </li>
+
+            <li class="journey-step cursor-pointer max-md:glass-panel max-md:rounded-xl max-md:border max-md:border-outline-variant/60 max-md:p-4" data-process-step="1" data-step-active="false">
+              <div class="flex items-center gap-3 pb-2.5">
+                <span class="journey-dot w-3 h-3 rounded-full border-2 border-outline-variant bg-surface-bright transition-all duration-state-change"></span>
+              </div>
+              <h3 class="font-headline text-headline-sm text-on-surface pb-1">Structure &amp; Design</h3>
+              <p class="font-body text-body-sm text-on-surface-variant leading-relaxed">Map typography, layout, and responsiveness.</p>
+            </li>
+
+            <li class="journey-step cursor-pointer max-md:glass-panel max-md:rounded-xl max-md:border max-md:border-outline-variant/60 max-md:p-4" data-process-step="2" data-step-active="false">
+              <div class="flex items-center gap-3 pb-2.5">
+                <span class="journey-dot w-3 h-3 rounded-full border-2 border-outline-variant bg-surface-bright transition-all duration-state-change"></span>
+              </div>
+              <h3 class="font-headline text-headline-sm text-on-surface pb-1">Build &amp; Testing</h3>
+              <p class="font-body text-body-sm text-on-surface-variant leading-relaxed">Clean code and 3D interactions across screens.</p>
+            </li>
+
+            <li class="journey-step cursor-pointer max-md:glass-panel max-md:rounded-xl max-md:border max-md:border-outline-variant/60 max-md:p-4" data-process-step="3" data-step-active="false">
+              <div class="flex items-center gap-3 pb-2.5">
+                <span class="journey-dot w-3 h-3 rounded-full border-2 border-outline-variant bg-surface-bright transition-all duration-state-change"></span>
+              </div>
+              <h3 class="font-headline text-headline-sm text-on-surface pb-1">Review &amp; Launch</h3>
+              <p class="font-body text-body-sm text-on-surface-variant leading-relaxed">Final refinements and launch-ready deployment.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 03 / ABOUT WEBORA ==================== -->
+    <section id="about" class="py-section lg:py-section-lg scroll-mt-24 relative z-10">
+      <div class="site-container flex flex-col gap-8 lg:gap-12">
+        <div class="reveal-item flex flex-col gap-4 max-w-5xl">
+          <span class="project-kicker font-label text-label-md uppercase">About Webora</span>
+          <h2 class="font-headline text-headline-lg-mobile md:text-display-lg text-on-surface text-balance">
+            Turning Ideas Into <span class="webora-italic-gradient">Powerful Digital Experiences.</span>
+          </h2>
+        </div>
+
+        <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start pt-6 lg:pt-8 border-t border-outline-variant/60">
+          <div class="lg:col-span-5 flex flex-col gap-5 max-lg:glass-panel max-lg:rounded-2xl max-lg:border max-lg:border-outline-variant/60 max-lg:p-5">
+            <div class="border-l-2 border-primary pl-4 sm:pl-5 flex flex-col gap-1.5">
+              <span class="font-label text-label-md uppercase tracking-[0.14em] text-primary">Our Mission</span>
+              <p class="font-title text-title-md sm:text-title-lg text-on-surface text-pretty">
+                To make professional website development accessible, affordable, and effective for businesses of all sizes.
+              </p>
+            </div>
+            <p class="font-headline text-title-md text-on-surface text-balance">
+              Webora — <span class="webora-blue-accent font-semibold">Your Ideas. Our Code. Endless Possibilities.</span>
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col gap-3.5 max-w-[60ch]">
+            <p class="font-body text-body-md sm:text-body-lg text-on-surface font-medium text-pretty">
+              Webora is a web development service focused on helping businesses and individuals build a strong and professional online presence.
+            </p>
+            <p class="font-body text-body-sm sm:text-body-md text-on-surface-variant text-pretty">
+              We create modern, visually engaging, and responsive websites that combine creative design with practical functionality. Whether you're a startup, small business, or professional looking to showcase your work, we aim to deliver digital experiences that make your brand stand out.
+            </p>
+          </div>
+        </div>
+
+        <div class="reveal-item flex flex-col gap-4 lg:gap-5 pt-1">
+          <h3 class="font-label text-label-md uppercase tracking-[0.14em] text-primary">What We Focus On</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            <article class="glass-panel rounded-2xl border border-outline-variant/60 p-5 sm:p-6 flex flex-col gap-2.5">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span>
+              </span>
+              <h4 class="font-headline text-headline-sm text-on-surface">Creative Design</h4>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">
+                Unique and visually appealing website experiences.
+              </p>
+            </article>
+
+            <article class="glass-panel rounded-2xl border border-outline-variant/60 p-5 sm:p-6 flex flex-col gap-2.5">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">devices</span>
+              </span>
+              <h4 class="font-headline text-headline-sm text-on-surface">Responsive Development</h4>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">
+                Websites that work smoothly across desktops, tablets, and smartphones.
+              </p>
+            </article>
+
+            <article class="glass-panel rounded-2xl border border-outline-variant/60 p-5 sm:p-6 flex flex-col gap-2.5">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+              </span>
+              <h4 class="font-headline text-headline-sm text-on-surface">Performance</h4>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">
+                Fast, smooth, and user-friendly browsing experiences.
+              </p>
+            </article>
+
+            <article class="glass-panel rounded-2xl border border-outline-variant/60 p-5 sm:p-6 flex flex-col gap-2.5">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">trending_up</span>
+              </span>
+              <h4 class="font-headline text-headline-sm text-on-surface">Business Growth</h4>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">
+                Websites designed to build credibility and encourage customer enquiries.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 04 / SELECTED PROJECTS ==================== -->
+    <section id="projects" class="py-section lg:py-section-lg scroll-mt-24 relative z-10">
+      <div class="site-container flex flex-col gap-7 lg:gap-20">
+        <!-- Minimal Editorial Header -->
+        <div class="reveal-item flex flex-col gap-2 pb-gutter-xs">
+          <h2 class="font-headline text-headline-lg-mobile md:text-display-lg text-on-surface text-balance">
+            Selected <span class="webora-italic-gradient">projects</span>
+          </h2>
+          <p class="lg:hidden font-body text-body-md text-on-surface-variant max-w-[42ch] text-pretty">
+            Live client builds and focused interactive web prototypes.
           </p>
         </div>
 
-        <div class="advantage-grid">
-          <article class="advantage-card" data-reveal>
-            <div class="adv-tile" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8L12 3z"/></svg>
-            </div>
-            <h3>Modern &amp; Professional Designs</h3>
-            <p>Refined typography, cohesive color systems, and bespoke layouts that make your business look established and credible.</p>
-          </article>
-
-          <article class="advantage-card" data-reveal>
-            <div class="adv-tile" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18h2"/></svg>
-            </div>
-            <h3>Mobile-Friendly Websites</h3>
-            <p>Built mobile-first so text, buttons, forms, and images adapt cleanly across smartphones, tablets, and desktops.</p>
-          </article>
-
-          <article class="advantage-card" data-reveal>
-            <div class="adv-tile" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h11M6 9h11M6 4a4.5 4.5 0 0 1 0 9H6l7 7"/></svg>
-            </div>
-            <h3>Affordable Pricing</h3>
-            <p>Practical, transparent project scopes designed to give startups, local businesses, and creators real value.</p>
-          </article>
-
-          <article class="advantage-card" data-reveal>
-            <div class="adv-tile" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/></svg>
-            </div>
-            <h3>User-Friendly Experience</h3>
-            <p>Intuitive navigation, accessible controls, readable contrast, and clear calls-to-action that guide every visitor.</p>
-          </article>
-
-          <article class="advantage-card" data-reveal>
-            <div class="adv-tile" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l1.5-5.1A8.5 8.5 0 1 1 21 12z"/></svg>
-            </div>
-            <h3>Reliable Communication</h3>
-            <p>Direct collaboration with clear progress updates, prompt WhatsApp and email responses, and zero guesswork.</p>
-          </article>
-
-          <article class="advantage-card" data-reveal>
-            <div class="adv-tile" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>
-            </div>
-            <h3>Attention to Detail</h3>
-            <p>Balanced spacing, smooth interactions, clean code structure, and thorough browser verification before handover.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== FAQ (Reference 00:29–00:37 Clean Accordion) ==================== -->
-    <section class="section faq-section" id="faq" tabindex="-1">
-      <div class="container">
-        <div class="faq-card" data-reveal>
-          <div class="faq-header">
-            <div>
-              <p class="section-kicker">06 / COMMON QUESTIONS</p>
-              <h2>Frequently asked questions</h2>
+        <!-- Spread 01: ECG (Elevate Consulting Group) -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
+          class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-center max-lg:glass-panel max-lg:rounded-2xl max-lg:border max-lg:border-outline-variant/65 max-lg:p-4">
+          <div class="lg:col-span-7 project-tilt-stage" data-tilt-stage>
+            <div class="project-frame aspect-[16/10] max-lg:rounded-xl">
+              <img src="public/images/project-ecg.webp"
+                alt="Desktop homepage interface of the Elevate Consulting Group website showing executive advisory headline, navigation, key focus metrics, and corporate collaboration photography"
+                width="1440" height="900" loading="lazy" decoding="async"
+                class="project-frame-img w-full h-full object-cover object-top">
             </div>
           </div>
 
-          <div class="faq-list">
-            <details name="webora-faq" open>
-              <summary>What types of websites does Webora build?</summary>
-              <p>We build business websites, personal and creative portfolios, focused landing pages, responsive front-end interfaces, website redesigns, and ongoing website maintenance.</p>
-            </details>
-            <details name="webora-faq">
-              <summary>How is pricing decided for a project?</summary>
-              <p>Small website projects can start from ₹3,000. Final quotes depend transparently on the number of pages, custom interactive features, content readiness, and hosting setup.</p>
-            </details>
-            <details name="webora-faq">
-              <summary>Will my website work properly on mobile phones and tablets?</summary>
-              <p>Yes. Every Webora site is designed mobile-first and tested across mobile, tablet, laptop, and desktop viewports for clean typography, touch targets, and zero horizontal scrolling.</p>
-            </details>
-            <details name="webora-faq">
-              <summary>How can we start discussing a project?</summary>
-              <p>You can fill out the enquiry form below, email <strong>webora54@gmail.com</strong>, or message directly on WhatsApp at <strong>+91 92829 98111</strong>.</p>
-            </details>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== CTA MESH BANNER + DEEP NAVY CONTACT ==================== -->
-    <section class="section contact-band" id="contact" tabindex="-1">
-      <div class="container">
-        <div class="cta-mesh-banner" data-reveal data-cursor-glow>
-          <div class="mesh-grain" aria-hidden="true"></div>
-          <div class="mesh-cursor-glow" aria-hidden="true"></div>
-          <div class="cta-banner-content">
-            <h2>Get a Website Built for Growth — Ready to Launch</h2>
-            <a class="btn btn-glass-white btn-lg" href="#contactForm">
-              <span class="btn-icon-circle-dark" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
-              </span>
-              <span>Start Your Project</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="contact-grid">
-          <div class="contact-info" data-reveal>
-            <p class="section-kicker section-kicker-cyan">07 / CONTACT</p>
-            <h2>Have a project in mind? <span class="text-gradient-cyan">Let's build it properly.</span></h2>
-            <p class="contact-lead">
-              Share your requirements — whether you are launching from scratch or upgrading an existing website — and we will reply with a clear, practical next step.
+          <div class="lg:col-span-5 flex flex-col gap-3 lg:gap-gutter-md">
+            <span data-design-text-token="label-md"
+              class="project-kicker font-label text-label-sm lg:text-label-md uppercase">Corporate Website</span>
+            <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm sm:text-headline-lg-mobile md:text-headline-md text-on-surface">
+              ECG (Elevate Consulting Group)
+            </h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm lg:text-body-md text-on-surface-variant max-w-[42ch]">
+              Corporate advisory website presenting recruitment services, sector hiring expertise, and employee wellness programs.
             </p>
-
-            <div class="contact-quick-actions">
-              <a class="btn btn-primary btn-lg" href="mailto:webora54@gmail.com?subject=Website%20Project%20Enquiry%20-%20Webora">
-                <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M3.5 6l6.5 4.8L16.5 6"/></svg>
-                <span>Email Webora</span>
+            <footer class="flex flex-wrap items-center gap-3 sm:gap-5 pt-1 lg:pt-2">
+              <a href="https://github.com/aksit6682/elevate-consulting-website" target="_blank"
+                rel="noopener noreferrer"
+                class="webora-btn-primary inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 sm:px-6 py-2.5 rounded-full font-body font-medium text-label-lg">
+                <span data-design-text-token="label-lg">View Source</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span>
               </a>
-              <a class="btn btn-secondary btn-lg" href="https://wa.me/919282998111?text=Hi%20Webora%2C%20I%20would%20like%20to%20discuss%20a%20website%20project." target="_blank" rel="noopener noreferrer">
-                <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5a7.5 7.5 0 0 0-6.4 11.4L2.5 17.5l3.7-1A7.5 7.5 0 1 0 10 2.5z"/><path d="M7.5 7.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.4.5c.5.9 1.3 1.7 2.2 2.2l.5-.4c.2-.1.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3 0 .5-.4.7-.5.3-1.4.5-2.5 0-1.6-.7-3.4-2.5-4.1-4.1-.5-1.1-.3-2 0-2.5z"/></svg>
-                <span>WhatsApp Chat</span>
+              <button type="button" data-project-modal="ecg"
+                class="inline-flex items-center min-h-[44px] px-3 rounded-full max-lg:border max-lg:border-outline-variant/60 gap-1 font-body font-medium text-label-lg text-on-surface hover:text-primary lg:px-2 lg:-mx-2 lg:underline-offset-4 lg:hover:underline">
+                <span data-design-text-token="label-lg">Case Details</span>
+              </button>
+            </footer>
+          </div>
+        </article>
+
+        <!-- Spread 02: MedChat (Flipped Alternating Showcase) -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
+          class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-center max-lg:glass-panel max-lg:rounded-2xl max-lg:border max-lg:border-outline-variant/65 max-lg:p-4">
+          <div class="lg:col-span-7 lg:order-2 project-tilt-stage" data-tilt-stage>
+            <div class="project-frame aspect-[16/10] max-lg:rounded-xl">
+              <img src="public/images/project-medchat.webp"
+                alt="Live MedChat healthcare web application interface showing the thyroid blood test assistant, language selector, T1 model badge, and clinician mode toggle"
+                width="1440" height="900" loading="lazy" decoding="async"
+                class="project-frame-img w-full h-full object-cover object-top">
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 lg:order-1 flex flex-col gap-3 lg:gap-gutter-md">
+            <span data-design-text-token="label-md"
+              class="project-kicker font-label text-label-sm lg:text-label-md uppercase">Healthcare Web App</span>
+            <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm sm:text-headline-lg-mobile md:text-headline-md text-on-surface">
+              MedChat
+            </h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm lg:text-body-md text-on-surface-variant max-w-[42ch]">
+              Conversational web app explaining thyroid blood test markers via a Python model, multilingual chat, and lab upload.
+            </p>
+            <footer class="flex flex-wrap items-center gap-3 sm:gap-5 pt-1 lg:pt-2">
+              <a href="https://medchat-hoii.onrender.com/" target="_blank" rel="noopener noreferrer"
+                class="webora-btn-primary inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 sm:px-6 py-2.5 rounded-full font-body font-medium text-label-lg">
+                <span data-design-text-token="label-lg">View Live App</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span>
               </a>
+              <button type="button" data-project-modal="medchat"
+                class="inline-flex items-center min-h-[44px] px-3 rounded-full max-lg:border max-lg:border-outline-variant/60 gap-1 font-body font-medium text-label-lg text-on-surface hover:text-primary lg:px-2 lg:-mx-2 lg:underline-offset-4 lg:hover:underline">
+                <span data-design-text-token="label-lg">Case Details</span>
+              </button>
+            </footer>
+          </div>
+        </article>
+
+        <!-- Spread 03: Silver Guardian (Consistent Widescreen Showcase) -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
+          class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-center max-lg:glass-panel max-lg:rounded-2xl max-lg:border max-lg:border-outline-variant/65 max-lg:p-4">
+          <div class="lg:col-span-7 project-tilt-stage" data-tilt-stage>
+            <div class="project-frame aspect-[16/10] max-lg:rounded-xl">
+              <img src="public/images/project-silver-guardian.webp"
+                alt="Live Silver Guardian Xhojag Bondhu eldercare emergency readiness platform showing navigation, SOS 108 dialer, readiness metrics, and Guwahati portrait photography"
+                width="1440" height="900" loading="lazy" decoding="async"
+                class="project-frame-img w-full h-full object-cover object-top">
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-3 lg:gap-gutter-md">
+            <span data-design-text-token="label-md"
+              class="project-kicker font-label text-label-sm lg:text-label-md uppercase">Concept Prototype</span>
+            <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm sm:text-headline-lg-mobile md:text-headline-md text-on-surface">
+              Silver Guardian
+            </h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm lg:text-body-md text-on-surface-variant max-w-[42ch]">
+              Eldercare emergency readiness prototype featuring 1-tap Assam helplines, 5-Line Life Script dispatch, and buddy coordination.
+            </p>
+            <footer class="pt-1 lg:pt-2">
+              <button type="button" data-project-modal="silver"
+                class="webora-btn-primary inline-flex items-center justify-center gap-1.5 min-h-[44px] px-6 py-2.5 rounded-full font-body font-medium text-label-lg">
+                <span data-design-text-token="label-lg">View Case Study</span>
+              </button>
+            </footer>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 05 / WHY CHOOSE WEBORA ==================== -->
+    <section id="why-webora" class="editorial-band border-y border-outline-variant/60 py-section lg:py-section-lg scroll-mt-24 relative z-10">
+      <div class="site-container">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <div class="lg:col-span-5 flex flex-col gap-gutter-sm">
+            <h2 data-no-kinetic
+              class="font-headline text-headline-lg-mobile md:text-display-md text-on-surface text-balance">
+              Why work<br>with <span class="webora-italic-gradient">Webora</span>
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant max-w-[34ch] text-pretty pt-1">
+              Direct engineering focused on reliability and clarity.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 divide-y divide-outline-variant/60 border-t lg:border-t-0 border-outline-variant/60">
+            <article class="why-reveal-item py-gutter-lg first:pt-gutter-lg lg:first:pt-0">
+              <div class="flex flex-col gap-1">
+                <h3 class="font-headline text-headline-sm text-on-surface">Custom layout &amp; typography</h3>
+                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Tailored visual hierarchy and balanced spacing instead of templates.</p>
+              </div>
+            </article>
+
+            <article class="why-reveal-item py-gutter-lg">
+              <div class="flex flex-col gap-1">
+                <h3 class="font-headline text-headline-sm text-on-surface">Built mobile-first</h3>
+                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Verified across phones, tablets, and wide desktop screens.</p>
+              </div>
+            </article>
+
+            <article class="why-reveal-item py-gutter-lg">
+              <div class="flex flex-col gap-1">
+                <h3 class="font-headline text-headline-sm text-on-surface">Practical pricing</h3>
+                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Transparent project scopes built for startups and local businesses.</p>
+              </div>
+            </article>
+
+            <article class="why-reveal-item py-gutter-lg">
+              <div class="flex flex-col gap-1">
+                <h3 class="font-headline text-headline-sm text-on-surface">Accessible, clear UX</h3>
+                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Clean contrast, straightforward navigation, and keyboard support.</p>
+              </div>
+            </article>
+
+            <article class="why-reveal-item py-gutter-lg">
+              <div class="flex flex-col gap-1">
+                <h3 class="font-headline text-headline-sm text-on-surface">Direct communication</h3>
+                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Work directly with the designer and developer via WhatsApp or email.</p>
+              </div>
+            </article>
+
+            <article class="why-reveal-item pt-gutter-lg">
+              <div class="flex flex-col gap-1">
+                <h3 class="font-headline text-headline-sm text-on-surface">Thorough handover</h3>
+                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Clean, fast code checked across browsers before going live.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 06 / FAQ ==================== -->
+    <section id="faq" aria-labelledby="faqHeading" class="py-section lg:py-section-lg scroll-mt-24 relative z-10">
+      <div class="site-container">
+        <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <div class="lg:col-span-4">
+            <h2 id="faqHeading" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
+              Common<br><span class="webora-italic-gradient">questions</span>
+            </h2>
+          </div>
+
+          <div data-component-id="accordion-group" data-component-type="accordion" data-component-variant="group"
+            class="lg:col-span-8 divide-y divide-outline-variant/60 border-y border-outline-variant/60">
+            <details name="webora-faq" open class="group">
+              <summary
+                class="py-4 sm:py-5 min-h-[52px] flex items-center justify-between gap-gutter-md cursor-pointer list-none font-title text-title-md sm:text-title-lg text-on-surface">
+                <span data-design-text-token="title-md">What types of websites does Webora build?</span>
+                <span
+                  class="material-symbols-outlined text-primary transition-transform duration-state-change group-open:rotate-45 shrink-0"
+                  aria-hidden="true">add</span>
+              </summary>
+              <div class="pb-5 text-on-surface-variant max-w-[60ch]">
+                <p data-design-text-token="body-md">Business websites, personal and creative portfolios, landing pages,
+                  website redesigns, and ongoing maintenance.</p>
+              </div>
+            </details>
+
+            <details name="webora-faq" class="group">
+              <summary
+                class="py-4 sm:py-5 min-h-[52px] flex items-center justify-between gap-gutter-md cursor-pointer list-none font-title text-title-md sm:text-title-lg text-on-surface">
+                <span data-design-text-token="title-md">How is project pricing worked out?</span>
+                <span
+                  class="material-symbols-outlined text-primary transition-transform duration-state-change group-open:rotate-45 shrink-0"
+                  aria-hidden="true">add</span>
+              </summary>
+              <div class="pb-5 text-on-surface-variant max-w-[60ch]">
+                <p data-design-text-token="body-md">Small builds start from ₹3,000. Final quotes depend on page count,
+                  custom features, content readiness, and hosting setup.</p>
+              </div>
+            </details>
+
+            <details name="webora-faq" class="group">
+              <summary
+                class="py-4 sm:py-5 min-h-[52px] flex items-center justify-between gap-gutter-md cursor-pointer list-none font-title text-title-md sm:text-title-lg text-on-surface">
+                <span data-design-text-token="title-md">Will my website work cleanly on phones and tablets?</span>
+                <span
+                  class="material-symbols-outlined text-primary transition-transform duration-state-change group-open:rotate-45 shrink-0"
+                  aria-hidden="true">add</span>
+              </summary>
+              <div class="pb-5 text-on-surface-variant max-w-[60ch]">
+                <p data-design-text-token="body-md">Yes. Every site is designed mobile-first and checked across phones,
+                  tablets, and desktops for readable typography and clean layout.</p>
+              </div>
+            </details>
+
+            <details name="webora-faq" class="group">
+              <summary
+                class="py-4 sm:py-5 min-h-[52px] flex items-center justify-between gap-gutter-md cursor-pointer list-none font-title text-title-md sm:text-title-lg text-on-surface">
+                <span data-design-text-token="title-md">How do we start a project?</span>
+                <span
+                  class="material-symbols-outlined text-primary transition-transform duration-state-change group-open:rotate-45 shrink-0"
+                  aria-hidden="true">add</span>
+              </summary>
+              <div class="pb-5 text-on-surface-variant max-w-[60ch]">
+                <p data-design-text-token="body-md">Use the form below, email <strong
+                    class="text-on-surface">webora54@gmail.com</strong>, or message on WhatsApp at <strong
+                    class="text-on-surface">+91 92829 98111</strong>.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 07 / CONTACT ==================== -->
+    <section id="contact" class="py-section lg:py-section-lg scroll-mt-24 relative z-10">
+      <div class="site-container">
+        <!-- Contact Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <div class="reveal-item lg:col-span-5 flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm">
+              <h2 class="font-headline text-headline-lg-mobile md:text-display-md text-on-surface text-balance">
+                Have a project<br>in mind? <span class="webora-italic-gradient">Let&#39;s talk.</span>
+              </h2>
+              <p class="font-body text-body-md text-on-surface-variant max-w-[38ch] text-pretty pt-2">
+                Share what you are building — we will reply directly with a clear next step.
+              </p>
             </div>
 
-            <dl class="contact-details">
-              <div>
-                <dt>EMAIL</dt>
-                <dd><a href="mailto:webora54@gmail.com">webora54@gmail.com</a></dd>
+            <dl class="grid grid-cols-1 gap-3 lg:gap-gutter-md pt-4 lg:pt-gutter-md border-t border-outline-variant">
+              <div class="flex flex-col gap-0.5 max-lg:rounded-xl max-lg:border max-lg:border-outline-variant/55 max-lg:bg-surface-container-lowest/45 max-lg:px-4 max-lg:py-2">
+                <dt class="font-label text-label-sm text-outline uppercase">EMAIL</dt>
+                <dd><a href="mailto:webora54@gmail.com?subject=Website%20Project%20Enquiry%20-%20Webora"
+                    class="inline-flex items-center min-h-[44px] font-title text-title-md text-on-surface hover:text-primary break-all">webora54@gmail.com</a></dd>
               </div>
-              <div>
-                <dt>PHONE / WHATSAPP</dt>
-                <dd><a href="tel:+919282998111">+91 92829 98111</a></dd>
+              <div class="flex flex-col gap-0.5 max-lg:rounded-xl max-lg:border max-lg:border-outline-variant/55 max-lg:bg-surface-container-lowest/45 max-lg:px-4 max-lg:py-2">
+                <dt class="font-label text-label-sm text-outline uppercase">PHONE &amp; WHATSAPP</dt>
+                <dd class="flex flex-wrap items-center gap-x-5 gap-y-1">
+                  <a href="tel:+919282998111"
+                    class="inline-flex items-center min-h-[44px] font-title text-title-md text-on-surface hover:text-primary">+91 92829 98111</a>
+                  <a href="https://wa.me/919282998111?text=Hi%20Webora%2C%20I%20would%20like%20to%20discuss%20a%20website%20project."
+                    target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center min-h-[44px] font-label text-label-sm uppercase text-primary hover:underline">WhatsApp ↗</a>
+                </dd>
               </div>
-              <div>
-                <dt>LOCATION</dt>
-                <dd>Guwahati, Assam, India</dd>
+              <div class="flex flex-col gap-1 max-lg:rounded-xl max-lg:border max-lg:border-outline-variant/55 max-lg:bg-surface-container-lowest/45 max-lg:px-4 max-lg:py-2.5">
+                <dt class="font-label text-label-sm text-outline uppercase">LOCATION</dt>
+                <dd class="font-title text-title-md text-on-surface-variant">Guwahati, Assam, India</dd>
               </div>
             </dl>
           </div>
 
-          <div class="contact-card" data-reveal>
-            <div class="contact-card-head">
-              <h3>Tell us about your project</h3>
-              <p class="required-note">Fields marked <span aria-hidden="true">*</span> are required.</p>
+          <div class="reveal-item lg:col-span-6 lg:col-start-7 glass-panel rounded-lg border border-outline-variant p-5 sm:p-8 md:p-10">
+            <div class="flex flex-col gap-1 pb-gutter-lg">
+              <h3 class="font-headline text-headline-sm text-on-surface">Tell us about your project</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Fields marked * are required.</p>
             </div>
 
-            <form class="contact-form" id="contactForm" novalidate>
-              <div class="form-field">
-                <label for="clientName">Your Name <span aria-hidden="true">*</span></label>
-                <input
-                  type="text"
-                  id="clientName"
-                  name="name"
-                  autocomplete="name"
-                  enterkeyhint="next"
-                  placeholder="e.g. Rituraj Kalita"
-                  required
-                  data-error="nameError"
-                >
-                <div class="field-error" id="nameError">
-                  <span class="error-badge" role="img" aria-label="Error">!</span>
-                  <span>Please enter your name.</span>
-                </div>
-              </div>
+            <form id="contactForm" novalidate class="flex flex-col gap-gutter-md">
+              <label data-component-id="input-field-text" data-component-type="input-field"
+                data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Your Name
+                  *</span>
+                <input type="text" id="clientName" name="name" autocomplete="name" placeholder="Your full name"
+                  required aria-invalid="false" data-error="nameError"
+                  class="w-full rounded px-gutter-md py-3 bg-surface-container-lowest/26 border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:border-secondary focus:ring-2 focus:ring-secondary/30 focus:outline-none">
+                <span id="nameError" hidden class="font-body text-body-sm text-error">Please enter your name.</span>
+              </label>
 
-              <div class="form-field">
-                <label for="clientEmail">Email Address <span aria-hidden="true">*</span></label>
-                <input
-                  type="email"
-                  id="clientEmail"
-                  name="email"
-                  autocomplete="email"
-                  inputmode="email"
-                  autocorrect="off"
-                  autocapitalize="none"
-                  spellcheck="false"
-                  enterkeyhint="next"
-                  placeholder="you@company.com"
-                  required
-                  data-error="emailError"
-                >
-                <div class="field-error" id="emailError">
-                  <span class="error-badge" role="img" aria-label="Error">!</span>
-                  <span>Please enter a valid email address.</span>
-                </div>
-              </div>
+              <label data-component-id="input-field-text" data-component-type="input-field"
+                data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Email Address
+                  *</span>
+                <input type="email" id="clientEmail" name="email" autocomplete="email" inputmode="email"
+                  placeholder="you@company.com" required aria-invalid="false" data-error="emailError"
+                  class="w-full rounded px-gutter-md py-3 bg-surface-container-lowest/26 border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:border-secondary focus:ring-2 focus:ring-secondary/30 focus:outline-none">
+                <span id="emailError" hidden class="font-body text-body-sm text-error">Please enter a valid email
+                  address.</span>
+              </label>
 
-              <div class="form-field">
-                <label for="projectType">Project Type (Optional)</label>
-                <select id="projectType" name="projectType">
-                  <option value="Business Website Development">Business Website Development</option>
-                  <option value="Portfolio Website Development">Portfolio Website Development</option>
-                  <option value="Landing Page Design">Landing Page Design</option>
-                  <option value="Responsive Website Design">Responsive Website Design</option>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-body text-label-lg text-on-surface">Project Type (Optional)</span>
+                <select id="projectType" name="projectType"
+                  class="w-full rounded px-gutter-md py-3 bg-surface-container-lowest/26 border border-outline-variant text-on-surface font-body text-body-md focus:border-secondary focus:ring-2 focus:ring-secondary/30 focus:outline-none">
+                  <option value="Business Websites">Business Websites</option>
+                  <option value="Portfolio Websites">Portfolio Websites</option>
+                  <option value="Landing Pages">Landing Pages</option>
+                  <option value="Responsive Design">Responsive Design</option>
                   <option value="Website Redesign">Website Redesign</option>
-                  <option value="Website Maintenance">Website Maintenance</option>
+                  <option value="Ongoing Maintenance">Ongoing Maintenance</option>
                 </select>
-              </div>
+              </label>
 
-              <div class="form-field">
-                <label for="clientRequirements">Project Requirements <span aria-hidden="true">*</span></label>
-                <textarea
-                  id="clientRequirements"
-                  name="requirements"
-                  rows="4"
-                  enterkeyhint="send"
-                  placeholder="Briefly describe your business, pages needed, and timeline..."
-                  required
-                  minlength="10"
-                  data-error="requirementsError"
-                ></textarea>
-                <div class="field-error" id="requirementsError">
-                  <span class="error-badge" role="img" aria-label="Error">!</span>
-                  <span>Please share a few details about your project (at least 10 characters).</span>
-                </div>
-              </div>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-body text-label-lg text-on-surface">Project Requirements *</span>
+                <textarea id="clientRequirements" name="requirements" rows="4"
+                  placeholder="Briefly describe your business, pages needed, and timeline..." required minlength="10"
+                  aria-invalid="false" data-error="requirementsError"
+                  class="w-full rounded px-gutter-md py-3 bg-surface-container-lowest/26 border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:border-secondary focus:ring-2 focus:ring-secondary/30 focus:outline-none"></textarea>
+                <span id="requirementsError" hidden class="font-body text-body-sm text-error">Please share a few details
+                  about your project (at least 10 characters).</span>
+              </label>
 
-              <button type="submit" class="btn btn-primary btn-lg form-submit">
-                <span>Send Project Enquiry</span>
-                <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15L15 5M7 5h8v8"/></svg>
+              <button type="submit" data-component-id="button-primary-cobalt" data-component-type="button"
+                data-component-variant="primary"
+                class="webora-btn-primary mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm w-full sm:w-auto min-h-[48px] px-gutter-xl py-3.5 rounded-full font-body font-medium text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                <span data-design-text-token="label-lg">Send Enquiry</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span>
               </button>
 
-              <p class="form-helper">
-                Submitting prepares an email to <strong>webora54@gmail.com</strong> and provides instant WhatsApp &amp; copy options below.
+              <p class="font-body text-body-sm text-on-surface-variant">
+                Submitting drafts an email to <strong class="text-on-surface">webora54@gmail.com</strong>, with
+                WhatsApp and copy options ready below.
               </p>
 
-              <div class="form-confirmation" id="formConfirmation" role="status" hidden>
-                <strong>Enquiry prepared for Webora</strong>
-                <p>If your email app did not open automatically, you can send the exact message via WhatsApp or copy it below.</p>
-                <div class="confirmation-actions">
-                  <a class="btn btn-primary btn-sm" id="whatsappFallbackBtn" href="https://wa.me/919282998111" target="_blank" rel="noopener noreferrer">Send via WhatsApp</a>
-                  <button type="button" class="btn btn-outline btn-sm" id="copyEnquiryBtn">Copy Message</button>
+              <div id="formConfirmation" role="status" hidden
+                class="rounded-lg bg-surface-container/30 backdrop-blur-[4px] border border-secondary/50 p-gutter-md flex flex-col gap-gutter-sm">
+                <strong class="font-headline text-title-md text-secondary">Enquiry prepared for Webora</strong>
+                <p class="font-body text-body-sm text-on-surface-variant">If your email app did not open automatically,
+                  you can send the exact message via WhatsApp or copy it below.</p>
+                <div class="flex flex-wrap gap-gutter-sm">
+                  <a id="whatsappFallbackBtn" href="https://wa.me/919282998111" target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center min-h-[44px] gap-1.5 px-gutter-md py-2 rounded-full bg-inverse-surface text-inverse-on-surface font-body text-label-lg">
+                    Send via WhatsApp
+                  </a>
+                  <button type="button" id="copyEnquiryBtn"
+                    class="inline-flex items-center justify-center min-h-[44px] gap-1.5 px-gutter-md py-2 rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-body text-label-lg">
+                    Copy Message
+                  </button>
                 </div>
               </div>
             </form>
@@ -909,105 +908,123 @@
         </div>
       </div>
     </section>
+
   </main>
 
   <!-- ==================== FOOTER ==================== -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-top">
-        <div class="footer-brand-col">
-          <a class="brand footer-brand" href="#home" aria-label="Webora back to top">
-            <span class="brand-mark" aria-hidden="true">
+  <footer class="relative z-10 border-t border-outline-variant/60 editorial-band">
+    <div class="site-container py-section flex flex-col gap-gutter-xl">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl">
+        <div class="md:col-span-5 flex flex-col gap-gutter-md">
+          <a href="#home" class="inline-flex items-center gap-gutter-sm w-fit" aria-label="Webora back to top">
+            <span class="inline-flex items-center justify-center w-9 h-8" aria-hidden="true">
               <svg viewBox="0 0 64 52" width="34" height="28" fill="none">
                 <defs>
                   <linearGradient id="footerLogoA" x1="8" y1="6" x2="26" y2="46" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#08C8F2"/>
-                    <stop offset="52%" stop-color="#087BFF"/>
-                    <stop offset="100%" stop-color="#1747E8"/>
+                    <stop offset="0%" stop-color="#08C8F2"></stop>
+                    <stop offset="52%" stop-color="#087BFF"></stop>
+                    <stop offset="100%" stop-color="#1747E8"></stop>
                   </linearGradient>
                   <linearGradient id="footerLogoB" x1="26" y1="6" x2="45" y2="46" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#08C8F2"/>
-                    <stop offset="100%" stop-color="#1747E8"/>
+                    <stop offset="0%" stop-color="#08C8F2"></stop>
+                    <stop offset="100%" stop-color="#1747E8"></stop>
                   </linearGradient>
                   <linearGradient id="footerLogoC" x1="42" y1="4" x2="57" y2="24" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#08C8F2"/>
-                    <stop offset="100%" stop-color="#087BFF"/>
+                    <stop offset="0%" stop-color="#08C8F2"></stop>
+                    <stop offset="100%" stop-color="#087BFF"></stop>
                   </linearGradient>
                 </defs>
-                <rect x="11" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 17.25 24)" fill="url(#footerLogoA)"/>
-                <rect x="28" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 34.25 24)" fill="url(#footerLogoB)"/>
-                <path d="M40.5 7.5C39.6 6 40.7 4 42.5 4H54.5C56.3 4 57.4 6 56.5 7.5L50.5 17.8C49.6 19.3 47.4 19.3 46.5 17.8L40.5 7.5Z" fill="url(#footerLogoC)"/>
+                <rect x="11" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 17.25 24)"
+                  fill="url(#footerLogoA)"></rect>
+                <rect x="28" y="6" width="12.5" height="36" rx="6.25" transform="rotate(-34 34.25 24)"
+                  fill="url(#footerLogoB)"></rect>
+                <path
+                  d="M40.5 7.5C39.6 6 40.7 4 42.5 4H54.5C56.3 4 57.4 6 56.5 7.5L50.5 17.8C49.6 19.3 47.4 19.3 46.5 17.8L40.5 7.5Z"
+                  fill="url(#footerLogoC)"></path>
               </svg>
             </span>
-            <span class="brand-text">Web<span class="brand-o">o</span>ra</span>
+            <span class="font-headline text-headline-sm text-on-surface">Web<span
+                class="text-secondary">o</span>ra</span>
           </a>
-          <p class="footer-tagline">
-            Webora — Your Web Partner. Modern, responsive websites and custom digital experiences built from Guwahati, India.
+          <p class="font-body text-body-sm text-on-surface-variant max-w-sm">
+            Web design and front-end engineering from Guwahati, Assam.
           </p>
         </div>
 
-        <nav class="footer-nav" aria-label="Footer">
-          <div class="footer-col">
-            <h3>Navigation</h3>
-            <ul>
-              <li><a href="#home">Home</a></li>
-              <li><a href="#services">Services</a></li>
-              <li><a href="#process">Process</a></li>
-              <li><a href="#about">About</a></li>
-              <li><a href="#projects">Projects</a></li>
-              <li><a href="#why-webora">Why Webora</a></li>
+        <nav class="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-gutter-lg" aria-label="Footer">
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-label text-label-sm text-outline uppercase">Studio</h3>
+            <ul class="flex flex-col gap-1 font-body text-body-sm text-on-surface-variant">
+              <li><a href="#services" class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">Services</a></li>
+              <li><a href="#projects" class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">Projects</a></li>
+              <li><a href="#about" class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">About</a></li>
+              <li><a href="#contact" class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">Contact</a></li>
             </ul>
           </div>
 
-          <div class="footer-col">
-            <h3>Contact</h3>
-            <ul>
-              <li><a href="mailto:webora54@gmail.com">webora54@gmail.com</a></li>
-              <li><a href="tel:+919282998111">+91 92829 98111</a></li>
-              <li><a href="https://wa.me/919282998111" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
-              <li><span>Guwahati, Assam, India</span></li>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-label text-label-sm text-outline uppercase">Contact</h3>
+            <ul class="flex flex-col gap-1 font-body text-body-sm text-on-surface-variant">
+              <li><a href="mailto:webora54@gmail.com" class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface break-all">webora54@gmail.com</a></li>
+              <li><a href="tel:+919282998111" class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">+91 92829 98111</a></li>
+              <li><span class="inline-flex items-center min-h-[36px] py-1">Guwahati, Assam</span></li>
             </ul>
           </div>
 
-          <div class="footer-col">
-            <h3>Profiles</h3>
-            <ul>
-              <li><a href="https://github.com/aksit6682" target="_blank" rel="noopener noreferrer">GitHub (@aksit6682)</a></li>
-              <li><a href="#faq">Common Questions</a></li>
-              <li><a href="#contact">Project Enquiry</a></li>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-label text-label-sm text-outline uppercase">Links</h3>
+            <ul class="flex flex-col gap-1 font-body text-body-sm text-on-surface-variant">
+              <li><a href="https://github.com/aksit6682" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">GitHub</a></li>
+              <li><a href="https://wa.me/919282998111" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">WhatsApp</a></li>
             </ul>
           </div>
         </nav>
       </div>
 
-      <div class="footer-bottom">
-        <p>© <span id="year"></span> Webora. All rights reserved.</p>
-        <a href="#home" class="back-to-top">
+      <div
+        class="pt-gutter-lg border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-gutter-md font-body text-body-sm text-outline">
+        <p>© 2026 WeBOra. All rights reserved.</p>
+        <a href="#home" class="inline-flex items-center min-h-[44px] gap-1.5 text-on-surface-variant hover:text-secondary">
           <span>Back to top</span>
-          <svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5"/></svg>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
         </a>
       </div>
     </div>
   </footer>
 
   <!-- ==================== PROJECT DETAILS DIALOG ==================== -->
-  <dialog class="project-dialog" id="projectDialog" aria-labelledby="dialogTitle" closedby="any">
-    <div class="dialog-shell">
-      <div class="dialog-header">
+  <dialog id="projectDialog" closedby="any" aria-labelledby="dialogTitle"
+    class="m-auto w-[calc(100%-2rem)] sm:w-full max-w-2xl rounded-xl glass-panel border border-outline-variant text-on-surface p-0 overflow-hidden">
+    <div class="p-5 sm:p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-start justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
         <div>
-          <span class="dialog-kicker" id="dialogCategory">Project Case Study</span>
-          <h2 id="dialogTitle">Project Title</h2>
+          <span id="dialogCategory" class="font-label text-label-md text-secondary uppercase">Project Case Study</span>
+          <h2 id="dialogTitle" class="font-headline text-headline-md text-on-surface pt-1">Project Title</h2>
         </div>
         <form method="dialog">
-          <button type="submit" class="dialog-close" aria-label="Close project details">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M6 6l12 12M18 6L6 18"/>
-            </svg>
+          <button type="submit" aria-label="Close project details"
+            class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container border border-outline-variant text-on-surface hover:border-secondary">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
           </button>
         </form>
       </div>
-      <div class="dialog-body" id="dialogBody"></div>
+      <div id="dialogBody" class="font-body text-body-md text-on-surface-variant flex flex-col gap-gutter-md"></div>
     </div>
   </dialog>
+
+  <!-- ==================== FLOATING WHATSAPP CONTACT BUTTON ==================== -->
+  <a id="whatsappFloatBtn"
+    href="https://wa.me/919282998111?text=Hello%20Webora!%20I%27m%20interested%20in%20your%20website%20development%20services.%20Could%20you%20please%20share%20more%20details%3F"
+    target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp"
+    class="whatsapp-float-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#25D366]">
+    <span class="whatsapp-float-tooltip" role="tooltip">Chat with us on WhatsApp</span>
+    <svg viewBox="0 0 32 32" width="26" height="26" fill="currentColor" aria-hidden="true">
+      <path
+        d="M16.004 3.2c-7.058 0-12.8 5.741-12.8 12.8 0 2.256.589 4.458 1.707 6.398L3.1 28.999l6.766-1.775a12.764 12.764 0 0 0 6.138 1.576h.006c7.057 0 12.794-5.742 12.794-12.8 0-3.421-1.331-6.636-3.748-9.054A12.719 12.719 0 0 0 16.004 3.2Zm0 23.438h-.005a10.614 10.614 0 0 1-5.414-1.483l-.388-.231-4.015 1.053 1.072-3.914-.253-.402a10.594 10.594 0 0 1-1.624-5.661c0-5.859 4.767-10.625 10.631-10.625 2.838 0 5.505 1.106 7.51 3.113a10.556 10.556 0 0 1 3.11 7.515c0 5.859-4.768 10.635-10.624 10.635Zm5.826-7.96c-.319-.16-1.888-.932-2.181-1.038-.293-.107-.506-.16-.719.16-.213.319-.826 1.038-1.012 1.251-.186.213-.373.24-.692.08-.319-.16-1.348-.497-2.568-1.585-.949-.846-1.59-1.891-1.776-2.21-.186-.32-.02-.493.14-.652.144-.143.319-.373.479-.559.16-.186.213-.32.32-.533.106-.213.053-.399-.027-.559-.08-.16-.719-1.732-.985-2.371-.259-.622-.523-.538-.719-.548l-.613-.011c-.213 0-.559.08-.852.399-.293.319-1.119 1.092-1.119 2.664s1.145 3.09 1.305 3.303c.16.213 2.254 3.442 5.46 4.826.762.329 1.358.526 1.822.673.766.244 1.463.209 2.014.127.614-.092 1.888-.772 2.154-1.518.266-.745.266-1.384.186-1.518-.08-.133-.293-.213-.612-.373Z" />
+    </svg>
+  </a>
 </body>
+
 </html>
