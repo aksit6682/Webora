@@ -1036,6 +1036,7 @@
     uniform float uIsDark;
     uniform float uTime;
     uniform float uAspect;
+    uniform float uWaterFade;
     uniform vec2 uScrollOffset;
 
     varying vec2 vUv;
@@ -1171,7 +1172,7 @@
         0.34
       );
 
-      gl_FragColor = vec4(finalCol, uIsDark > 0.5 ? alphaDark : alphaLight);
+      gl_FragColor = vec4(finalCol, (uIsDark > 0.5 ? alphaDark : alphaLight) * uWaterFade);
     }
   `;
 
@@ -1240,6 +1241,7 @@
         uIsDark: { value: 0.0 },
         uTime: { value: 0.0 },
         uAspect: { value: metrics.w / Math.max(metrics.h, 1) },
+        uWaterFade: { value: 0.0 },
         uScrollOffset: { value: new THREE.Vector2(0, 0) }
       }
     });
@@ -1500,7 +1502,7 @@
       const nativeDpr = window.devicePixelRatio || 1;
       const baseDpr = isLowEnd
         ? 1.0
-        : Math.min(nativeDpr, isSmallPhone ? 1.15 : (isCompact ? 1.25 : 1.5));
+        : Math.min(nativeDpr, isSmallPhone ? 1.08 : (isCompact ? 1.15 : 1.35));
       return {
         left: 0,
         top: 0,
@@ -1644,26 +1646,24 @@
     keyLight.position.set(6, 7, 8);
     scene.add(keyLight);
 
-    const cyanLight = new THREE.PointLight(0x08c8f2, 1.55, 24);
+    // Directional studio accent lights match PMREM softboxes without per-pixel distance attenuation
+    const cyanLight = new THREE.DirectionalLight(0x08c8f2, 0.96);
     cyanLight.position.set(3.8, 4.0, 6);
     scene.add(cyanLight);
 
-    const electricLight = new THREE.PointLight(0x176bff, 1.75, 24);
+    const electricLight = new THREE.DirectionalLight(0x176bff, 1.08);
     electricLight.position.set(-4, 3, 6);
     scene.add(electricLight);
 
-    const violetLight = new THREE.PointLight(0x7057e8, 1.55, 22);
-    violetLight.position.set(5, -3, 5);
-    scene.add(violetLight);
-
-    // On compact/low-power mobile devices, rely on PMREM studio softboxes for the 4th warm rim to cut per-pixel lighting loops
-    const coralLight = (!metrics.isCompact && !metrics.isLowEnd)
-      ? new THREE.PointLight(0xff8066, 1.15, 20)
+    const violetLight = (!metrics.isCompact && !metrics.isLowEnd)
+      ? new THREE.DirectionalLight(0x7057e8, 0.92)
       : null;
-    if (coralLight) {
-      coralLight.position.set(-3, -5, 4);
-      scene.add(coralLight);
+    if (violetLight) {
+      violetLight.position.set(5, -3, 5);
+      scene.add(violetLight);
     }
+
+    const coralLight = null;
 
     const heroTimeUniform = { value: 0.0 };
     const heroDarkUniform = { value: 0.0 };
@@ -1734,17 +1734,16 @@
         );
     };
 
-    const matHeroCrystal = new THREE.MeshPhysicalMaterial({
+    // Flat-faceted crystal catches crisp PMREM highlights cleanly with MeshStandardMaterial (avoids double clearcoat BRDF)
+    const matHeroCrystal = new THREE.MeshStandardMaterial({
       color: 0x08c8f2,
       emissive: 0x064e8a,
       emissiveIntensity: 0.22,
-      roughness: 0.12,
-      metalness: 0.14,
-      clearcoat: metrics.isLowEnd ? 0.0 : 1.0,
-      clearcoatRoughness: 0.05,
+      roughness: 0.08,
+      metalness: 0.16,
       transparent: true,
       opacity: 0.78,
-      envMapIntensity: 1.15
+      envMapIntensity: 1.42
     });
 
     // Small accent spheres use MeshStandardMaterial + PMREM studio envMap to avoid redundant clearcoat BRDF passes
@@ -1771,12 +1770,12 @@
       envMapIntensity: 1.38
     });
 
-    // Adaptive geometry tessellation (visually smooth silhouette with reduced mobile vertex count)
-    const knotTubular = (metrics.isCompact || metrics.isLowEnd) ? 88 : 116;
-    const knotRadial = (metrics.isCompact || metrics.isLowEnd) ? 16 : 20;
-    const orbSegLg = (metrics.isCompact || metrics.isLowEnd) ? 18 : 24;
-    const orbSegMd = (metrics.isCompact || metrics.isLowEnd) ? 16 : 20;
-    const orbSegSm = (metrics.isCompact || metrics.isLowEnd) ? 14 : 18;
+    // Adaptive geometry tessellation (visually smooth silhouette with reduced GPU triangle load)
+    const knotTubular = (metrics.isCompact || metrics.isLowEnd) ? 72 : 96;
+    const knotRadial = (metrics.isCompact || metrics.isLowEnd) ? 14 : 18;
+    const orbSegLg = (metrics.isCompact || metrics.isLowEnd) ? 14 : 18;
+    const orbSegMd = (metrics.isCompact || metrics.isLowEnd) ? 12 : 16;
+    const orbSegSm = (metrics.isCompact || metrics.isLowEnd) ? 12 : 14;
 
     const heroGroup = new THREE.Group();
     const knotGeom = new THREE.TorusKnotGeometry(1.18, 0.34, knotTubular, knotRadial, 2, 3);
@@ -1883,7 +1882,9 @@
     let maxSimSubsteps = metrics.isLowEnd ? 1 : 2;
     let simAcc = 0;
     let simEnergyTimer = 0;
+    let animTime = 0;
     let rafId = null;
+    let canvasDirty = false;
     let contextLost = false;
     let resizeDebounceTimer = null;
 
@@ -1891,10 +1892,23 @@
     let slowFrameCount = 0;
     let qualityDegraded = metrics.isLowEnd;
 
+    // Pre-compile WebGL shaders once on init to prevent first-frame pipeline stalls
+    try {
+      renderer.compile(scene, camera);
+      if (waterSim) renderer.compile(waterScene, waterCamera);
+    } catch (_) {}
+
     function clientToWaterUv(clientX, clientY) {
       const u = THREE.MathUtils.clamp(clientX / Math.max(metrics.w, 1), 0, 1);
       const v = THREE.MathUtils.clamp(1 - clientY / Math.max(metrics.h, 1), 0, 1);
       return { u, v };
+    }
+
+    function ensureRunning() {
+      if (!prefersReduced && !contextLost && document.visibilityState !== 'hidden' && rafId === null) {
+        clock.getDelta();
+        renderLoop();
+      }
     }
 
     function enqueueImpulse(ax, ay, bx, by, wake, speed, splash) {
@@ -1903,7 +1917,8 @@
         impulseQueue.shift();
       }
       impulseQueue.push({ ax, ay, bx, by, wake, speed, splash });
-      simEnergyTimer = 4.2;
+      simEnergyTimer = 4.0;
+      ensureRunning();
     }
 
     function updateSculpture(elapsed, dt) {
@@ -1942,7 +1957,6 @@
         const ndcAnchorY = 1 - (anchorCenterViewportY / h) * 2;
         const targetWorldY = ndcAnchorY * halfWorldH;
 
-        // Reduce mobile 3D constellation ~35-42% relative to prior 0.84 scale & bound inside container with zero edge overflow
         const fitByWidth = (anchorWorldW * 0.84) / 5.4;
         const fitByHeight = (anchorWorldH * 0.86) / 3.9;
         const maxMobileScale = w < 360 ? 0.48 : 0.54;
@@ -1954,9 +1968,9 @@
         heroGroup.position.y = targetWorldY - pointer.smoothNy * 0.05;
         heroGroup.position.z = targetZ;
 
-        violetLight.intensity = heroDarkUniform.value > 0.5 ? 2.35 : 1.75;
-        cyanLight.intensity = heroDarkUniform.value > 0.5 ? 2.60 : 1.70;
-        electricLight.intensity = heroDarkUniform.value > 0.5 ? 2.75 : 1.90;
+        if (violetLight) violetLight.intensity = heroDarkUniform.value > 0.5 ? 1.38 : 1.05;
+        cyanLight.intensity = heroDarkUniform.value > 0.5 ? 1.55 : 1.05;
+        electricLight.intensity = heroDarkUniform.value > 0.5 ? 1.65 : 1.16;
       } else {
         const hScale = (isNarrow ? 0.54 : 1.56) * (0.35 + 0.65 * heroVis);
         heroGroup.scale.setScalar(hScale);
@@ -1964,9 +1978,9 @@
         heroGroup.position.y = 0.04 - pointer.smoothNy * 0.28 + (1 - heroVis) * 2.4;
         heroGroup.position.z = isNarrow ? -2.65 : -1.45;
 
-        violetLight.intensity = heroDarkUniform.value > 0.5 ? 1.80 : 1.55;
-        cyanLight.intensity = heroDarkUniform.value > 0.5 ? 2.25 : 1.55;
-        electricLight.intensity = heroDarkUniform.value > 0.5 ? 2.40 : 1.75;
+        if (violetLight) violetLight.intensity = heroDarkUniform.value > 0.5 ? 1.12 : 0.92;
+        cyanLight.intensity = heroDarkUniform.value > 0.5 ? 1.38 : 0.96;
+        electricLight.intensity = heroDarkUniform.value > 0.5 ? 1.48 : 1.08;
       }
 
       heroGroup.rotation.y = elapsed * 0.22 + pointer.smoothNx * (isNarrow ? 0.18 : 0.35);
@@ -1981,7 +1995,6 @@
     function stepWaterSimulation(dt, elapsed) {
       if (!waterSim || prefersReduced) return false;
 
-      waterSim.waterMesh.visible = true;
       const aspect = metrics.w / Math.max(metrics.h, 1);
       const simU = waterSim.simMaterial.uniforms;
 
@@ -2015,7 +2028,15 @@
         }
       }
 
-      // Inject all interactive touch/mouse impulses queued this frame (supports multi-touch)
+      // Skip fullscreen water shader completely once ripples have smoothly faded out
+      if (simEnergyTimer <= 0 && impulseQueue.length === 0) {
+        simAcc = 0;
+        waterSim.waterMesh.visible = false;
+        return false;
+      }
+
+      waterSim.waterMesh.visible = true;
+
       let hadImpulse = false;
       while (impulseQueue.length > 0) {
         const imp = impulseQueue.shift();
@@ -2028,40 +2049,46 @@
         hadImpulse = true;
       }
 
-      // Fixed-timestep FBO wave propagation ONLY while active ripples are decaying (sleeps completely when calm)
-      if (simEnergyTimer > 0) {
-        simEnergyTimer = Math.max(0, simEnergyTimer - dt);
-        simAcc = Math.min(simAcc + dt, SIM_FIXED_DT * maxSimSubsteps);
+      simEnergyTimer = Math.max(0, simEnergyTimer - dt);
+      simAcc = Math.min(simAcc + dt, SIM_FIXED_DT * maxSimSubsteps);
 
-        let steps = hadImpulse ? 1 : 0;
-        if (hadImpulse && simAcc >= SIM_FIXED_DT) {
-          simAcc -= SIM_FIXED_DT;
-        }
-        while (simAcc >= SIM_FIXED_DT && steps < maxSimSubsteps) {
-          simU.uBrushParams.value.set(0, 0, 0, elapsed);
-          renderer.setRenderTarget(waterSim.writeTarget);
-          renderer.render(waterSim.simScene, waterSim.simCamera);
-          waterSim.swap();
-          simAcc -= SIM_FIXED_DT;
-          steps++;
-        }
-      } else {
-        simAcc = 0;
+      let steps = hadImpulse ? 1 : 0;
+      if (hadImpulse && simAcc >= SIM_FIXED_DT) {
+        simAcc -= SIM_FIXED_DT;
+      }
+      while (simAcc >= SIM_FIXED_DT && steps < maxSimSubsteps) {
+        simU.uBrushParams.value.set(0, 0, 0, elapsed);
+        renderer.setRenderTarget(waterSim.writeTarget);
+        renderer.render(waterSim.simScene, waterSim.simCamera);
+        waterSim.swap();
+        simAcc -= SIM_FIXED_DT;
+        steps++;
       }
 
       const rendU = waterSim.renderMaterial.uniforms;
       rendU.uTime.value = elapsed;
       rendU.uAspect.value = aspect;
+      rendU.uWaterFade.value = THREE.MathUtils.clamp(simEnergyTimer / 0.6, 0, 1);
       rendU.uScrollOffset.value.set(0, ((window.scrollY || 0) / Math.max(metrics.h, 1)) * 0.45);
       return true;
     }
 
     function renderUnifiedFrame(dt, elapsed) {
-      if (contextLost) return;
+      if (contextLost) return false;
 
       const waterActive = stepWaterSimulation(dt, elapsed);
       const sculptureActive = updateSculpture(elapsed, dt);
 
+      if (!waterActive && !sculptureActive) {
+        if (canvasDirty) {
+          renderer.setRenderTarget(null);
+          renderer.clear();
+          canvasDirty = false;
+        }
+        return false;
+      }
+
+      canvasDirty = true;
       renderer.setRenderTarget(null);
       renderer.clear();
 
@@ -2072,6 +2099,7 @@
         if (waterActive) renderer.clearDepth();
         renderer.render(scene, camera);
       }
+      return true;
     }
 
     function renderLoop() {
@@ -2080,19 +2108,18 @@
         return;
       }
 
-      rafId = requestAnimationFrame(renderLoop);
       const rawDt = clock.getDelta();
       const dt = Math.min(rawDt || 0.016, 0.05);
-      const elapsed = clock.elapsedTime;
+      animTime += dt;
 
-      // Adaptive performance governor: step down DPR & optional clearcoat/substeps if sustained FPS drops
+      // Adaptive performance governor: step down DPR & optional clearcoat/substeps quickly if sustained FPS drops
       if (!qualityDegraded && rawDt > 0) {
-        if (rawDt > 0.025) {
+        if (rawDt > 0.024) {
           slowFrameCount++;
-          if (slowFrameCount >= 45) {
+          if (slowFrameCount >= 20) {
             qualityDegraded = true;
             maxSimSubsteps = 1;
-            matHeroCrystal.clearcoat = 0.0;
+            matHeroGradient.clearcoat = 0.0;
             if (metrics.pixelRatio > 1.0) {
               metrics.pixelRatio = 1.0;
               renderer.setPixelRatio(1.0);
@@ -2104,7 +2131,12 @@
         }
       }
 
-      renderUnifiedFrame(dt, elapsed);
+      const drewFrame = renderUnifiedFrame(dt, animTime);
+      if (drewFrame) {
+        rafId = requestAnimationFrame(renderLoop);
+      } else {
+        rafId = null;
+      }
     }
 
     function applyResize(w, h) {
@@ -2132,11 +2164,10 @@
       }
 
       recomputeLayoutCache();
-    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
-      document.fonts.ready.then(recomputeLayoutCache);
-    }
       if (prefersReduced) {
         renderUnifiedFrame(0.016, 0.6);
+      } else {
+        ensureRunning();
       }
     }
 
@@ -2176,6 +2207,7 @@
     function onPointerMove(event) {
       if (prefersReduced || event.pointerType === 'touch') return;
       updateMousePointerFromClient(event.clientX, event.clientY);
+      ensureRunning();
     }
 
     function onPointerDown(event) {
@@ -2250,6 +2282,12 @@
     function onScroll() {
       if (prefersReduced) {
         renderUnifiedFrame(0.016, 0.6);
+        return;
+      }
+      // Wake animation loop seamlessly if scrolling back toward the Hero section
+      const heroBottomViewport = layoutCache.homeBottomDocY - (window.scrollY || 0);
+      if (heroBottomViewport > metrics.h * 0.30) {
+        ensureRunning();
       }
     }
 
@@ -2358,14 +2396,12 @@
         keyLight.color.setHex(isDark ? 0xdcf4ff : 0xffffff);
         keyLight.intensity = isDark ? 0.98 : 1.08;
         cyanLight.color.setHex(isDark ? 0x08d4ff : 0x08c8f2);
-        cyanLight.intensity = isDark ? 2.25 : 1.55;
+        cyanLight.intensity = isDark ? 1.38 : 0.96;
         electricLight.color.setHex(0x176bff);
-        electricLight.intensity = isDark ? 2.40 : 1.75;
-        violetLight.color.setHex(isDark ? 0x5844f2 : 0x7057e8);
-        violetLight.intensity = isDark ? 1.80 : 1.55;
-        if (coralLight) {
-          coralLight.color.setHex(isDark ? 0x0ea5e9 : 0xff8066);
-          coralLight.intensity = isDark ? 1.45 : 1.15;
+        electricLight.intensity = isDark ? 1.48 : 1.08;
+        if (violetLight) {
+          violetLight.color.setHex(isDark ? 0x5844f2 : 0x7057e8);
+          violetLight.intensity = isDark ? 1.12 : 0.92;
         }
 
         matHeroGradient.roughness = isDark ? 0.045 : 0.12;
@@ -2377,10 +2413,10 @@
         matHeroCrystal.color.setHex(isDark ? 0x058ae8 : 0x08c8f2);
         matHeroCrystal.emissive.setHex(isDark ? 0x032259 : 0x064e8a);
         matHeroCrystal.emissiveIntensity = 0.22;
-        matHeroCrystal.roughness = isDark ? 0.05 : 0.12;
-        matHeroCrystal.metalness = isDark ? 0.22 : 0.14;
+        matHeroCrystal.roughness = isDark ? 0.04 : 0.08;
+        matHeroCrystal.metalness = isDark ? 0.22 : 0.16;
         matHeroCrystal.opacity = isDark ? 0.76 : 0.76;
-        matHeroCrystal.envMapIntensity = isDark ? 1.78 : 1.15;
+        matHeroCrystal.envMapIntensity = isDark ? 1.95 : 1.42;
 
         matViolet.color.setHex(isDark ? 0x453ce0 : 0x7057e8);
         matViolet.emissive.setHex(isDark ? 0x171263 : 0x000000);
@@ -2406,6 +2442,8 @@
         }
         if (prefersReduced) {
           renderUnifiedFrame(0.016, 0.6);
+        } else {
+          ensureRunning();
         }
       },
       setReducedMotion: (reduced) => {
