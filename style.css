@@ -208,9 +208,9 @@ h3 {
 
 @media (max-width: 1023px) {
   #siteHeader {
-    background: light-dark(rgba(244, 250, 255, 0.88), rgba(7, 20, 44, 0.88));
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: light-dark(rgba(244, 250, 255, 0.90), rgba(7, 20, 44, 0.90));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid light-dark(rgba(22, 119, 242, 0.12), rgba(56, 189, 248, 0.16));
   }
 
@@ -223,18 +223,25 @@ h3 {
     padding-block: 0.25rem;
   }
 
+  .hero-mobile-anchor {
+    width: clamp(210px, 78vw, 300px);
+    height: clamp(138px, 23.5svh, 200px);
+    margin-inline: auto;
+    margin-block: clamp(0.25rem, 1.2svh, 0.75rem);
+  }
+
   .hero-mobile-anchor::before {
     content: "";
     position: absolute;
     left: 50%;
     top: 50%;
-    width: min(92vw, 340px);
-    height: min(92vw, 300px);
+    width: clamp(160px, 50vw, 235px);
+    height: clamp(135px, 42vw, 195px);
     transform: translate(-50%, -50%);
     border-radius: 9999px;
     pointer-events: none;
-    background: light-dark(radial-gradient(closest-side, rgba(22, 119, 242, 0.16) 0%, rgba(8, 200, 242, 0.10) 52%, transparent 100%),
-        radial-gradient(closest-side, rgba(22, 119, 242, 0.34) 0%, rgba(8, 200, 242, 0.18) 46%, rgba(112, 87, 232, 0.11) 72%, transparent 100%));
+    background: light-dark(radial-gradient(closest-side, rgba(22, 119, 242, 0.14) 0%, rgba(8, 200, 242, 0.08) 54%, transparent 100%),
+        radial-gradient(closest-side, rgba(22, 119, 242, 0.28) 0%, rgba(8, 200, 242, 0.15) 48%, rgba(112, 87, 232, 0.09) 72%, transparent 100%));
     filter: blur(8px);
   }
 
@@ -276,10 +283,16 @@ h3 {
 }
 
 @media (max-width: 767px) {
+  #home .hero-scroll-stage {
+    justify-content: center;
+    gap: clamp(0.7rem, 2.4svh, 1.35rem);
+  }
+
   #home .hero-title-mobile-scale {
-    font-size: clamp(2.48rem, 11.2vw, 3.25rem);
-    line-height: 1.02;
-    letter-spacing: -0.04em;
+    font-size: clamp(2.45rem, 11.4vw, 3.45rem);
+    line-height: 1.06;
+    letter-spacing: -0.032em;
+    font-weight: 800;
   }
 
   .hero-mobile-cta {
@@ -323,8 +336,16 @@ h3 {
   background-image: var(--webora-blue-gradient-bg);
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
   font-style: normal;
+  text-decoration: none;
+}
+
+#home h1 .webora-italic-gradient {
+  display: inline-block;
+  padding: 0.04em 0.08em 0.14em 0.03em;
+  margin: -0.04em -0.08em -0.14em -0.03em;
 }
 
 .webora-btn-primary {
@@ -371,6 +392,20 @@ h3 {
   backdrop-filter: blur(14px) saturate(130%);
   -webkit-backdrop-filter: blur(14px) saturate(130%);
   box-shadow: var(--glass-shadow);
+}
+
+@media (max-width: 767px) {
+  .glass-panel {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .editorial-band {
+    background: light-dark(linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(235, 245, 255, 0.78) 100%),
+        linear-gradient(180deg, rgba(13, 33, 72, 0.86) 0%, rgba(9, 24, 54, 0.82) 100%));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -477,19 +512,22 @@ dialog.glass-panel {
 
 .kinetic-3d {
   perspective: 1100px;
-  transform-style: preserve-3d;
 }
 
 .kinetic-word {
   display: inline-block;
   white-space: nowrap;
-  transform-style: preserve-3d;
 }
 
 .kinetic-char {
   display: inline-block;
+  transform-origin: 50% 80%;
+}
+
+.kinetic-3d.is-kinetic-animating,
+.kinetic-3d.is-kinetic-animating .kinetic-word,
+.kinetic-3d.is-kinetic-animating .kinetic-char {
   transform-style: preserve-3d;
-  transform-origin: 50% 80% -18px;
 }
 
 .webora-blue-accent.kinetic-char,
@@ -499,11 +537,23 @@ dialog.glass-panel {
   background-image: var(--webora-blue-gradient-bg);
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
+  text-decoration: none;
 }
 
 #home h1 {
-  text-shadow: 0 2px 24px light-dark(rgba(255, 255, 255, 0.78), rgba(7, 20, 44, 0.78));
+  font-family: "Manrope", sans-serif;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+  overflow: visible;
+  text-shadow: none;
+  text-decoration: none;
+}
+
+#home h1 > span {
+  overflow: visible;
 }
 
 #home h1 .webora-blue-accent,
@@ -511,6 +561,7 @@ dialog.glass-panel {
 #home h1 .webora-italic-gradient,
 #home h1 .webora-italic-gradient .kinetic-char {
   text-shadow: none;
+  text-decoration: none;
 }
 
 .hero-depth-line-1 {
@@ -535,7 +586,7 @@ dialog.glass-panel {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .kinetic-char {
+  .kinetic-3d.is-kinetic-animating .kinetic-char {
     will-change: transform, opacity;
   }
 
@@ -1047,7 +1098,7 @@ dialog::backdrop {
   background: light-dark(rgba(15, 23, 42, 0.94), rgba(11, 29, 63, 0.94));
   color: #FFFFFF;
   border: 1px solid light-dark(rgba(255, 255, 255, 0.12), rgba(56, 189, 248, 0.28));
-  font-family: "Instrument Sans", sans-serif;
+  font-family: "Manrope", sans-serif;
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.2;

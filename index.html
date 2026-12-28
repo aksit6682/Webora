@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Instrument+Serif:ital@0;1&amp;family=Space+Mono:wght@400;700&amp;display=swap"
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap"
     rel="stylesheet">
   <link
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
@@ -35,13 +35,10 @@
 <body
   class="bg-surface text-on-surface font-body antialiased selection:bg-secondary/30 selection:text-on-surface overflow-x-hidden">
 
-  <!-- Fixed Website-Wide Clean Uniform Ice-Blue & White Surface Backdrop + Water Ripple Canvas -->
+  <!-- Fixed Website-Wide Clean Uniform Ice-Blue & White Surface Backdrop + Unified 3D/Water Canvas -->
   <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden ambient-nebula" aria-hidden="true">
     <canvas id="webora-webgl-canvas" class="webgl-canvas"></canvas>
   </div>
-
-  <!-- Fixed Scroll-Choreographed 3D Geometric Sculpture Canvas -->
-  <canvas id="webora-sculpture-canvas" class="sculpture-canvas" aria-hidden="true"></canvas>
 
   <!-- Skip Link -->
   <a href="#main-content"
@@ -178,7 +175,8 @@
         <span class="font-label text-label-md text-outline uppercase">Direct Contact</span>
         <a href="mailto:webora54@gmail.com"
           class="inline-flex items-center min-h-[40px] font-body text-body-sm text-on-surface hover:text-secondary">webora54@gmail.com</a>
-        <a href="tel:+919282998111" class="inline-flex items-center min-h-[40px] font-body text-body-sm text-on-surface-variant hover:text-secondary">+91
+        <a href="tel:+919282998111"
+          class="inline-flex items-center min-h-[40px] font-body text-body-sm text-on-surface-variant hover:text-secondary">+91
           92829 98111</a>
         <a href="https://wa.me/919282998111" target="_blank" rel="noopener noreferrer"
           class="inline-flex items-center min-h-[40px] font-body text-body-sm text-on-surface-variant hover:text-secondary">WhatsApp</a>
@@ -191,26 +189,31 @@
     <!-- ==================== HERO ==================== -->
     <section id="home"
       class="relative min-h-[calc(100svh-4rem)] md:min-h-[calc(100dvh-5.25rem)] flex flex-col justify-between pt-3 pb-6 sm:pt-5 md:py-16 overflow-x-clip">
-      <div class="site-container hero-scroll-stage relative z-10 flex-1 flex flex-col justify-evenly md:justify-between gap-2 md:gap-10">
+      <div
+        class="site-container hero-scroll-stage relative z-10 flex-1 flex flex-col justify-evenly md:justify-between gap-2 md:gap-10">
         <!-- Monumental Broken Editorial Display Title -->
         <div class="flex flex-col items-center md:block gap-2.5 md:my-auto md:pt-8">
           <div class="md:hidden">
             <span class="project-kicker font-label text-label-sm uppercase">Webora Studio</span>
           </div>
-          <h1 class="hero-stagger hero-delay-2 hero-title-mobile-scale font-headline font-bold text-display-hero text-on-surface tracking-[-0.038em] leading-[1.03] select-none text-center md:text-left text-balance">
-            <span class="block">Building</span>
-            <span class="block md:pl-[13%]"><span class="hero-space-accent webora-italic-gradient">spatial web</span></span>
-            <span class="block md:text-right">experiences.</span>
+          <h1
+            class="hero-stagger hero-delay-2 hero-title-mobile-scale font-headline text-display-hero text-on-surface tracking-[-0.038em] leading-[1.03] select-none text-center md:text-left text-balance">
+            <span class="block">Crafting</span>
+            <span class="block md:pl-[13%]"><span class="hero-space-accent webora-italic-gradient">Digital</span></span>
+            <span class="block md:text-right">Experiences.</span>
           </h1>
         </div>
 
         <!-- Dedicated Mobile Open Focal Stage for 3D Liquid Sculpture (Zero Overlap) -->
-        <div id="heroMobileSculptureAnchor" class="hero-mobile-anchor md:hidden h-[clamp(195px,31svh,285px)] w-full shrink-0 pointer-events-none relative" aria-hidden="true"></div>
+        <div id="heroMobileSculptureAnchor" class="hero-mobile-anchor md:hidden shrink-0 pointer-events-none relative"
+          aria-hidden="true"></div>
 
         <!-- Clean Single-Row Studio Statement & Primary Exploration CTA -->
-        <div class="hero-stagger hero-delay-3 flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 pt-1 md:pt-4 pb-1 md:pb-0 text-center md:text-left">
-          <p class="font-body text-body-md sm:text-body-lg text-on-surface-variant max-w-[33ch] mx-auto md:mx-0 leading-[1.58] text-pretty">
-            Bespoke websites and <strong class="font-semibold webora-blue-accent">interactive front-end engineering</strong> from Guwahati.
+        <div
+          class="hero-stagger hero-delay-3 flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 pt-1 md:pt-4 pb-1 md:pb-0 text-center md:text-left">
+          <p
+            class="font-body text-body-md sm:text-body-lg text-on-surface-variant max-w-[44ch] mx-auto md:mx-0 leading-[1.58] text-pretty">
+            We design and develop stunning websites that bring your ideas to life and help businesses grow.
           </p>
           <div class="flex items-center justify-center md:justify-start gap-3 shrink-0">
             <a href="#projects"
@@ -243,32 +246,37 @@
               <!-- Aspect-Locked Rounded Showcase Image Deck -->
               <div id="servicePhotoPortal" class="service-photo-portal">
                 <picture class="service-photo-slide" data-photo-index="0" data-slide-active="true">
-                  <img src="public/images/service-business.webp" loading="lazy" decoding="async" width="1280" height="800"
+                  <img src="public/images/service-business.webp" loading="lazy" decoding="async" width="1280"
+                    height="800"
                     alt="Alder & Co. modern B2B corporate advisory homepage showing structured navigation, blue typography, practice metrics, and architectural interior photography"
                     class="service-photo-img w-full h-full object-cover object-top">
                 </picture>
                 <picture class="service-photo-slide" data-photo-index="1" data-slide-active="false">
-                  <img src="public/images/service-portfolio.webp" loading="lazy" decoding="async" width="1280" height="800"
+                  <img src="public/images/service-portfolio.webp" loading="lazy" decoding="async" width="1280"
+                    height="800"
                     alt="Creative agency portfolio website interface with editorial typography and portrait showcase"
                     class="service-photo-img w-full h-full object-cover object-center">
                 </picture>
                 <picture class="service-photo-slide" data-photo-index="2" data-slide-active="false">
-                  <img src="public/images/service-landing.webp" loading="lazy" decoding="async" width="1280" height="800"
+                  <img src="public/images/service-landing.webp" loading="lazy" decoding="async" width="1280"
+                    height="800"
                     alt="LaunchPad product landing page featuring high-contrast hero headline, navigation, and telemetry strip"
                     class="service-photo-img w-full h-full object-cover object-top">
                 </picture>
                 <picture class="service-photo-slide" data-photo-index="3" data-slide-active="false">
-                  <img src="public/images/service-responsive.webp" loading="lazy" decoding="async" width="1280" height="800"
-                    alt="Laptop and smartphone workspace setup for multi-screen responsive testing"
+                  <img src="public/images/service-responsive.webp" loading="lazy" decoding="async" width="1280"
+                    height="800" alt="Laptop and smartphone workspace setup for multi-screen responsive testing"
                     class="service-photo-img w-full h-full object-cover object-center">
                 </picture>
                 <picture class="service-photo-slide" data-photo-index="4" data-slide-active="false">
-                  <img src="public/images/service-redesign.webp" loading="lazy" decoding="async" width="1280" height="800"
+                  <img src="public/images/service-redesign.webp" loading="lazy" decoding="async" width="1280"
+                    height="800"
                     alt="Interface wireframe planning on a digital tablet for a structured website redesign"
                     class="service-photo-img w-full h-full object-cover object-center">
                 </picture>
                 <picture class="service-photo-slide" data-photo-index="5" data-slide-active="false">
-                  <img src="public/images/service-maintenance.webp" loading="lazy" decoding="async" width="1280" height="800"
+                  <img src="public/images/service-maintenance.webp" loading="lazy" decoding="async" width="1280"
+                    height="800"
                     alt="Clean front-end code editor and desktop browser preview for ongoing website maintenance"
                     class="service-photo-img w-full h-full object-cover object-center">
                 </picture>
@@ -278,16 +286,19 @@
 
           <!-- Right Interactive Service Selector Tracks (Desktop List / Mobile Visual Showcase Cards) -->
           <div class="lg:col-span-6 flex flex-col">
-            <ul id="serviceExplorerList" class="services-responsive-grid divide-y divide-outline-variant/70 border-y border-outline-variant/70">
+            <ul id="serviceExplorerList"
+              class="services-responsive-grid divide-y divide-outline-variant/70 border-y border-outline-variant/70">
               <li class="service-item" data-service-index="0" data-active="true">
                 <div class="lg:hidden rounded-xl overflow-hidden aspect-[16/10] mb-3 border border-outline-variant/45">
-                  <img src="public/images/service-business.webp" loading="lazy" decoding="async" width="1280" height="800"
-                    alt="Modern corporate advisory business website preview"
+                  <img src="public/images/service-business.webp" loading="lazy" decoding="async" width="1280"
+                    height="800" alt="Modern corporate advisory business website preview"
                     class="w-full h-full object-cover object-top">
                 </div>
                 <button type="button" aria-expanded="true"
                   class="service-row-btn w-full min-h-[48px] py-3 md:py-5 flex items-baseline gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
-                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Business Websites</span>
+                  <span
+                    class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Business
+                    Websites</span>
                 </button>
                 <div class="service-panel">
                   <div class="service-panel-inner">
@@ -300,13 +311,15 @@
 
               <li class="service-item" data-service-index="1" data-active="false">
                 <div class="lg:hidden rounded-xl overflow-hidden aspect-[16/10] mb-3 border border-outline-variant/45">
-                  <img src="public/images/service-portfolio.webp" loading="lazy" decoding="async" width="1280" height="800"
-                    alt="Creative portfolio website preview"
+                  <img src="public/images/service-portfolio.webp" loading="lazy" decoding="async" width="1280"
+                    height="800" alt="Creative portfolio website preview"
                     class="w-full h-full object-cover object-center">
                 </div>
                 <button type="button" aria-expanded="false"
                   class="service-row-btn w-full min-h-[48px] py-3 md:py-5 flex items-baseline gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
-                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Portfolio Websites</span>
+                  <span
+                    class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Portfolio
+                    Websites</span>
                 </button>
                 <div class="service-panel">
                   <div class="service-panel-inner">
@@ -319,13 +332,13 @@
 
               <li class="service-item" data-service-index="2" data-active="false">
                 <div class="lg:hidden rounded-xl overflow-hidden aspect-[16/10] mb-3 border border-outline-variant/45">
-                  <img src="public/images/service-landing.webp" loading="lazy" decoding="async" width="1280" height="800"
-                    alt="LaunchPad landing page preview"
-                    class="w-full h-full object-cover object-top">
+                  <img src="public/images/service-landing.webp" loading="lazy" decoding="async" width="1280"
+                    height="800" alt="LaunchPad landing page preview" class="w-full h-full object-cover object-top">
                 </div>
                 <button type="button" aria-expanded="false"
                   class="service-row-btn w-full min-h-[48px] py-3 md:py-5 flex items-baseline gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
-                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Landing Pages</span>
+                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Landing
+                    Pages</span>
                 </button>
                 <div class="service-panel">
                   <div class="service-panel-inner">
@@ -338,13 +351,15 @@
 
               <li class="service-item" data-service-index="3" data-active="false">
                 <div class="lg:hidden rounded-xl overflow-hidden aspect-[16/10] mb-3 border border-outline-variant/45">
-                  <img src="public/images/service-responsive.webp" loading="lazy" decoding="async" width="1280" height="800"
-                    alt="Responsive multi-device laptop and mobile preview"
+                  <img src="public/images/service-responsive.webp" loading="lazy" decoding="async" width="1280"
+                    height="800" alt="Responsive multi-device laptop and mobile preview"
                     class="w-full h-full object-cover object-center">
                 </div>
                 <button type="button" aria-expanded="false"
                   class="service-row-btn w-full min-h-[48px] py-3 md:py-5 flex items-baseline gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
-                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Responsive Design</span>
+                  <span
+                    class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Responsive
+                    Design</span>
                 </button>
                 <div class="service-panel">
                   <div class="service-panel-inner">
@@ -357,13 +372,14 @@
 
               <li class="service-item" data-service-index="4" data-active="false">
                 <div class="lg:hidden rounded-xl overflow-hidden aspect-[16/10] mb-3 border border-outline-variant/45">
-                  <img src="public/images/service-redesign.webp" loading="lazy" decoding="async" width="1280" height="800"
-                    alt="Website interface redesign planning on tablet"
+                  <img src="public/images/service-redesign.webp" loading="lazy" decoding="async" width="1280"
+                    height="800" alt="Website interface redesign planning on tablet"
                     class="w-full h-full object-cover object-center">
                 </div>
                 <button type="button" aria-expanded="false"
                   class="service-row-btn w-full min-h-[48px] py-3 md:py-5 flex items-baseline gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
-                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Website Redesign</span>
+                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Website
+                    Redesign</span>
                 </button>
                 <div class="service-panel">
                   <div class="service-panel-inner">
@@ -376,13 +392,14 @@
 
               <li class="service-item" data-service-index="5" data-active="false">
                 <div class="lg:hidden rounded-xl overflow-hidden aspect-[16/10] mb-3 border border-outline-variant/45">
-                  <img src="public/images/service-maintenance.webp" loading="lazy" decoding="async" width="1280" height="800"
-                    alt="Website performance monitoring and maintenance workspace"
+                  <img src="public/images/service-maintenance.webp" loading="lazy" decoding="async" width="1280"
+                    height="800" alt="Website performance monitoring and maintenance workspace"
                     class="w-full h-full object-cover object-center">
                 </div>
                 <button type="button" aria-expanded="false"
                   class="service-row-btn w-full min-h-[48px] py-3 md:py-5 flex items-baseline gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
-                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Ongoing Maintenance</span>
+                  <span class="service-title font-headline text-headline-sm md:text-headline-md text-on-surface">Ongoing
+                    Maintenance</span>
                 </button>
                 <div class="service-panel">
                   <div class="service-panel-inner">
@@ -394,8 +411,10 @@
               </li>
             </ul>
 
-            <div class="mt-6 lg:mt-0 pt-5 lg:pt-6 max-lg:glass-panel max-lg:rounded-2xl max-lg:border max-lg:border-outline-variant/60 max-lg:p-4 flex flex-wrap items-baseline justify-between gap-2 sm:gap-4">
-              <strong class="font-headline text-title-lg text-on-surface">Starting from <span class="webora-blue-accent font-bold">₹3,000</span></strong>
+            <div
+              class="mt-6 lg:mt-0 pt-5 lg:pt-6 max-lg:glass-panel max-lg:rounded-2xl max-lg:border max-lg:border-outline-variant/60 max-lg:p-4 flex flex-wrap items-baseline justify-between gap-2 sm:gap-4">
+              <strong class="font-headline text-title-lg text-on-surface">Starting from <span
+                  class="webora-blue-accent font-bold">₹3,000</span></strong>
               <p class="font-body text-body-sm text-on-surface-variant">Scoped around pages, features, and hosting.</p>
             </div>
           </div>
@@ -404,7 +423,8 @@
     </section>
 
     <!-- ==================== 02 / WORK PROCESS — CONNECTED JOURNEY ==================== -->
-    <section id="process" class="editorial-band border-y border-outline-variant/60 py-section lg:py-section-lg scroll-mt-24 relative z-10">
+    <section id="process"
+      class="editorial-band border-y border-outline-variant/60 py-section lg:py-section-lg scroll-mt-24 relative z-10">
       <div class="site-container flex flex-col gap-12">
         <div class="reveal-item">
           <h2 class="font-headline text-headline-lg-mobile md:text-display-md text-on-surface">
@@ -414,41 +434,60 @@
 
         <!-- Connected Interactive Track -->
         <div id="processJourney" class="relative pt-2">
-          <div class="hidden lg:block relative h-1 bg-outline-variant/60 rounded-full mb-8 overflow-hidden" aria-hidden="true">
-            <div id="journeyLineFill" class="journey-line-progress h-full w-full bg-gradient-to-r from-[#0756C9] via-[#1677F2] to-[#08C8F2]" style="transform: scaleX(0.25);"></div>
+          <div class="hidden lg:block relative h-1 bg-outline-variant/60 rounded-full mb-8 overflow-hidden"
+            aria-hidden="true">
+            <div id="journeyLineFill"
+              class="journey-line-progress h-full w-full bg-gradient-to-r from-[#0756C9] via-[#1677F2] to-[#08C8F2]"
+              style="transform: scaleX(0.25);"></div>
           </div>
 
           <ol class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6 lg:gap-6">
-            <li class="journey-step cursor-pointer max-md:glass-panel max-md:rounded-xl max-md:border max-md:border-outline-variant/60 max-md:p-4" data-process-step="0" data-step-active="true">
+            <li
+              class="journey-step cursor-pointer max-md:glass-panel max-md:rounded-xl max-md:border max-md:border-outline-variant/60 max-md:p-4"
+              data-process-step="0" data-step-active="true">
               <div class="flex items-center gap-3 pb-2.5">
-                <span class="journey-dot w-3 h-3 rounded-full border-2 border-primary bg-primary transition-all duration-state-change"></span>
+                <span
+                  class="journey-dot w-3 h-3 rounded-full border-2 border-primary bg-primary transition-all duration-state-change"></span>
               </div>
               <h3 class="font-headline text-headline-sm text-on-surface pb-1">Discovery &amp; Scope</h3>
-              <p class="font-body text-body-sm text-on-surface-variant leading-relaxed">Align goals, pages, and direction.</p>
+              <p class="font-body text-body-sm text-on-surface-variant leading-relaxed">Align goals, pages, and
+                direction.</p>
             </li>
 
-            <li class="journey-step cursor-pointer max-md:glass-panel max-md:rounded-xl max-md:border max-md:border-outline-variant/60 max-md:p-4" data-process-step="1" data-step-active="false">
+            <li
+              class="journey-step cursor-pointer max-md:glass-panel max-md:rounded-xl max-md:border max-md:border-outline-variant/60 max-md:p-4"
+              data-process-step="1" data-step-active="false">
               <div class="flex items-center gap-3 pb-2.5">
-                <span class="journey-dot w-3 h-3 rounded-full border-2 border-outline-variant bg-surface-bright transition-all duration-state-change"></span>
+                <span
+                  class="journey-dot w-3 h-3 rounded-full border-2 border-outline-variant bg-surface-bright transition-all duration-state-change"></span>
               </div>
               <h3 class="font-headline text-headline-sm text-on-surface pb-1">Structure &amp; Design</h3>
-              <p class="font-body text-body-sm text-on-surface-variant leading-relaxed">Map typography, layout, and responsiveness.</p>
+              <p class="font-body text-body-sm text-on-surface-variant leading-relaxed">Map typography, layout, and
+                responsiveness.</p>
             </li>
 
-            <li class="journey-step cursor-pointer max-md:glass-panel max-md:rounded-xl max-md:border max-md:border-outline-variant/60 max-md:p-4" data-process-step="2" data-step-active="false">
+            <li
+              class="journey-step cursor-pointer max-md:glass-panel max-md:rounded-xl max-md:border max-md:border-outline-variant/60 max-md:p-4"
+              data-process-step="2" data-step-active="false">
               <div class="flex items-center gap-3 pb-2.5">
-                <span class="journey-dot w-3 h-3 rounded-full border-2 border-outline-variant bg-surface-bright transition-all duration-state-change"></span>
+                <span
+                  class="journey-dot w-3 h-3 rounded-full border-2 border-outline-variant bg-surface-bright transition-all duration-state-change"></span>
               </div>
               <h3 class="font-headline text-headline-sm text-on-surface pb-1">Build &amp; Testing</h3>
-              <p class="font-body text-body-sm text-on-surface-variant leading-relaxed">Clean code and 3D interactions across screens.</p>
+              <p class="font-body text-body-sm text-on-surface-variant leading-relaxed">Clean code and 3D interactions
+                across screens.</p>
             </li>
 
-            <li class="journey-step cursor-pointer max-md:glass-panel max-md:rounded-xl max-md:border max-md:border-outline-variant/60 max-md:p-4" data-process-step="3" data-step-active="false">
+            <li
+              class="journey-step cursor-pointer max-md:glass-panel max-md:rounded-xl max-md:border max-md:border-outline-variant/60 max-md:p-4"
+              data-process-step="3" data-step-active="false">
               <div class="flex items-center gap-3 pb-2.5">
-                <span class="journey-dot w-3 h-3 rounded-full border-2 border-outline-variant bg-surface-bright transition-all duration-state-change"></span>
+                <span
+                  class="journey-dot w-3 h-3 rounded-full border-2 border-outline-variant bg-surface-bright transition-all duration-state-change"></span>
               </div>
               <h3 class="font-headline text-headline-sm text-on-surface pb-1">Review &amp; Launch</h3>
-              <p class="font-body text-body-sm text-on-surface-variant leading-relaxed">Final refinements and launch-ready deployment.</p>
+              <p class="font-body text-body-sm text-on-surface-variant leading-relaxed">Final refinements and
+                launch-ready deployment.</p>
             </li>
           </ol>
         </div>
@@ -465,25 +504,32 @@
           </h2>
         </div>
 
-        <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start pt-6 lg:pt-8 border-t border-outline-variant/60">
-          <div class="lg:col-span-5 flex flex-col gap-5 max-lg:glass-panel max-lg:rounded-2xl max-lg:border max-lg:border-outline-variant/60 max-lg:p-5">
+        <div
+          class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start pt-6 lg:pt-8 border-t border-outline-variant/60">
+          <div
+            class="lg:col-span-5 flex flex-col gap-5 max-lg:glass-panel max-lg:rounded-2xl max-lg:border max-lg:border-outline-variant/60 max-lg:p-5">
             <div class="border-l-2 border-primary pl-4 sm:pl-5 flex flex-col gap-1.5">
               <span class="font-label text-label-md uppercase tracking-[0.14em] text-primary">Our Mission</span>
               <p class="font-title text-title-md sm:text-title-lg text-on-surface text-pretty">
-                To make professional website development accessible, affordable, and effective for businesses of all sizes.
+                To make professional website development accessible, affordable, and effective for businesses of all
+                sizes.
               </p>
             </div>
             <p class="font-headline text-title-md text-on-surface text-balance">
-              Webora — <span class="webora-blue-accent font-semibold">Your Ideas. Our Code. Endless Possibilities.</span>
+              Webora — <span class="webora-blue-accent font-semibold">Your Ideas. Our Code. Endless
+                Possibilities.</span>
             </p>
           </div>
 
           <div class="lg:col-span-7 flex flex-col gap-3.5 max-w-[60ch]">
             <p class="font-body text-body-md sm:text-body-lg text-on-surface font-medium text-pretty">
-              Webora is a web development service focused on helping businesses and individuals build a strong and professional online presence.
+              Webora is a web development service focused on helping businesses and individuals build a strong and
+              professional online presence.
             </p>
             <p class="font-body text-body-sm sm:text-body-md text-on-surface-variant text-pretty">
-              We create modern, visually engaging, and responsive websites that combine creative design with practical functionality. Whether you're a startup, small business, or professional looking to showcase your work, we aim to deliver digital experiences that make your brand stand out.
+              We create modern, visually engaging, and responsive websites that combine creative design with practical
+              functionality. Whether you're a startup, small business, or professional looking to showcase your work, we
+              aim to deliver digital experiences that make your brand stand out.
             </p>
           </div>
         </div>
@@ -563,11 +609,14 @@
           <div class="lg:col-span-5 flex flex-col gap-3 lg:gap-gutter-md">
             <span data-design-text-token="label-md"
               class="project-kicker font-label text-label-sm lg:text-label-md uppercase">Corporate Website</span>
-            <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm sm:text-headline-lg-mobile md:text-headline-md text-on-surface">
+            <h3 data-design-text-token="headline-sm"
+              class="font-headline text-headline-sm sm:text-headline-lg-mobile md:text-headline-md text-on-surface">
               ECG (Elevate Consulting Group)
             </h3>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm lg:text-body-md text-on-surface-variant max-w-[42ch]">
-              Corporate advisory website presenting recruitment services, sector hiring expertise, and employee wellness programs.
+            <p data-design-text-token="body-sm"
+              class="font-body text-body-sm lg:text-body-md text-on-surface-variant max-w-[42ch]">
+              Corporate advisory website presenting recruitment services, sector hiring expertise, and employee wellness
+              programs.
             </p>
             <footer class="flex flex-wrap items-center gap-3 sm:gap-5 pt-1 lg:pt-2">
               <a href="https://github.com/aksit6682/elevate-consulting-website" target="_blank"
@@ -599,11 +648,14 @@
           <div class="lg:col-span-5 lg:order-1 flex flex-col gap-3 lg:gap-gutter-md">
             <span data-design-text-token="label-md"
               class="project-kicker font-label text-label-sm lg:text-label-md uppercase">Healthcare Web App</span>
-            <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm sm:text-headline-lg-mobile md:text-headline-md text-on-surface">
+            <h3 data-design-text-token="headline-sm"
+              class="font-headline text-headline-sm sm:text-headline-lg-mobile md:text-headline-md text-on-surface">
               MedChat
             </h3>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm lg:text-body-md text-on-surface-variant max-w-[42ch]">
-              Conversational web app explaining thyroid blood test markers via a Python model, multilingual chat, and lab upload.
+            <p data-design-text-token="body-sm"
+              class="font-body text-body-sm lg:text-body-md text-on-surface-variant max-w-[42ch]">
+              Conversational web app explaining thyroid blood test markers via a Python model, multilingual chat, and
+              lab upload.
             </p>
             <footer class="flex flex-wrap items-center gap-3 sm:gap-5 pt-1 lg:pt-2">
               <a href="https://medchat-hoii.onrender.com/" target="_blank" rel="noopener noreferrer"
@@ -634,11 +686,14 @@
           <div class="lg:col-span-5 flex flex-col gap-3 lg:gap-gutter-md">
             <span data-design-text-token="label-md"
               class="project-kicker font-label text-label-sm lg:text-label-md uppercase">Concept Prototype</span>
-            <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm sm:text-headline-lg-mobile md:text-headline-md text-on-surface">
+            <h3 data-design-text-token="headline-sm"
+              class="font-headline text-headline-sm sm:text-headline-lg-mobile md:text-headline-md text-on-surface">
               Silver Guardian
             </h3>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm lg:text-body-md text-on-surface-variant max-w-[42ch]">
-              Eldercare emergency readiness prototype featuring 1-tap Assam helplines, 5-Line Life Script dispatch, and buddy coordination.
+            <p data-design-text-token="body-sm"
+              class="font-body text-body-sm lg:text-body-md text-on-surface-variant max-w-[42ch]">
+              Eldercare emergency readiness prototype featuring 1-tap Assam helplines, 5-Line Life Script dispatch, and
+              buddy coordination.
             </p>
             <footer class="pt-1 lg:pt-2">
               <button type="button" data-project-modal="silver"
@@ -652,7 +707,8 @@
     </section>
 
     <!-- ==================== 05 / WHY CHOOSE WEBORA ==================== -->
-    <section id="why-webora" class="editorial-band border-y border-outline-variant/60 py-section lg:py-section-lg scroll-mt-24 relative z-10">
+    <section id="why-webora"
+      class="editorial-band border-y border-outline-variant/60 py-section lg:py-section-lg scroll-mt-24 relative z-10">
       <div class="site-container">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
           <div class="lg:col-span-5 flex flex-col gap-gutter-sm">
@@ -665,46 +721,53 @@
             </p>
           </div>
 
-          <div class="lg:col-span-7 divide-y divide-outline-variant/60 border-t lg:border-t-0 border-outline-variant/60">
+          <div
+            class="lg:col-span-7 divide-y divide-outline-variant/60 border-t lg:border-t-0 border-outline-variant/60">
             <article class="why-reveal-item py-gutter-lg first:pt-gutter-lg lg:first:pt-0">
               <div class="flex flex-col gap-1">
                 <h3 class="font-headline text-headline-sm text-on-surface">Custom layout &amp; typography</h3>
-                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Tailored visual hierarchy and balanced spacing instead of templates.</p>
+                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Tailored visual hierarchy and
+                  balanced spacing instead of templates.</p>
               </div>
             </article>
 
             <article class="why-reveal-item py-gutter-lg">
               <div class="flex flex-col gap-1">
                 <h3 class="font-headline text-headline-sm text-on-surface">Built mobile-first</h3>
-                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Verified across phones, tablets, and wide desktop screens.</p>
+                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Verified across phones, tablets,
+                  and wide desktop screens.</p>
               </div>
             </article>
 
             <article class="why-reveal-item py-gutter-lg">
               <div class="flex flex-col gap-1">
                 <h3 class="font-headline text-headline-sm text-on-surface">Practical pricing</h3>
-                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Transparent project scopes built for startups and local businesses.</p>
+                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Transparent project scopes built
+                  for startups and local businesses.</p>
               </div>
             </article>
 
             <article class="why-reveal-item py-gutter-lg">
               <div class="flex flex-col gap-1">
                 <h3 class="font-headline text-headline-sm text-on-surface">Accessible, clear UX</h3>
-                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Clean contrast, straightforward navigation, and keyboard support.</p>
+                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Clean contrast, straightforward
+                  navigation, and keyboard support.</p>
               </div>
             </article>
 
             <article class="why-reveal-item py-gutter-lg">
               <div class="flex flex-col gap-1">
                 <h3 class="font-headline text-headline-sm text-on-surface">Direct communication</h3>
-                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Work directly with the designer and developer via WhatsApp or email.</p>
+                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Work directly with the designer
+                  and developer via WhatsApp or email.</p>
               </div>
             </article>
 
             <article class="why-reveal-item pt-gutter-lg">
               <div class="flex flex-col gap-1">
                 <h3 class="font-headline text-headline-sm text-on-surface">Thorough handover</h3>
-                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Clean, fast code checked across browsers before going live.</p>
+                <p class="font-body text-body-md text-on-surface-variant max-w-[48ch]">Clean, fast code checked across
+                  browsers before going live.</p>
               </div>
             </article>
           </div>
@@ -801,29 +864,36 @@
             </div>
 
             <dl class="grid grid-cols-1 gap-3 lg:gap-gutter-md pt-4 lg:pt-gutter-md border-t border-outline-variant">
-              <div class="flex flex-col gap-0.5 max-lg:rounded-xl max-lg:border max-lg:border-outline-variant/55 max-lg:bg-surface-container-lowest/45 max-lg:px-4 max-lg:py-2">
+              <div
+                class="flex flex-col gap-0.5 max-lg:rounded-xl max-lg:border max-lg:border-outline-variant/55 max-lg:bg-surface-container-lowest/45 max-lg:px-4 max-lg:py-2">
                 <dt class="font-label text-label-sm text-outline uppercase">EMAIL</dt>
                 <dd><a href="mailto:webora54@gmail.com?subject=Website%20Project%20Enquiry%20-%20Webora"
-                    class="inline-flex items-center min-h-[44px] font-title text-title-md text-on-surface hover:text-primary break-all">webora54@gmail.com</a></dd>
+                    class="inline-flex items-center min-h-[44px] font-title text-title-md text-on-surface hover:text-primary break-all">webora54@gmail.com</a>
+                </dd>
               </div>
-              <div class="flex flex-col gap-0.5 max-lg:rounded-xl max-lg:border max-lg:border-outline-variant/55 max-lg:bg-surface-container-lowest/45 max-lg:px-4 max-lg:py-2">
+              <div
+                class="flex flex-col gap-0.5 max-lg:rounded-xl max-lg:border max-lg:border-outline-variant/55 max-lg:bg-surface-container-lowest/45 max-lg:px-4 max-lg:py-2">
                 <dt class="font-label text-label-sm text-outline uppercase">PHONE &amp; WHATSAPP</dt>
                 <dd class="flex flex-wrap items-center gap-x-5 gap-y-1">
                   <a href="tel:+919282998111"
-                    class="inline-flex items-center min-h-[44px] font-title text-title-md text-on-surface hover:text-primary">+91 92829 98111</a>
+                    class="inline-flex items-center min-h-[44px] font-title text-title-md text-on-surface hover:text-primary">+91
+                    92829 98111</a>
                   <a href="https://wa.me/919282998111?text=Hi%20Webora%2C%20I%20would%20like%20to%20discuss%20a%20website%20project."
                     target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center min-h-[44px] font-label text-label-sm uppercase text-primary hover:underline">WhatsApp ↗</a>
+                    class="inline-flex items-center min-h-[44px] font-label text-label-sm uppercase text-primary hover:underline">WhatsApp
+                    ↗</a>
                 </dd>
               </div>
-              <div class="flex flex-col gap-1 max-lg:rounded-xl max-lg:border max-lg:border-outline-variant/55 max-lg:bg-surface-container-lowest/45 max-lg:px-4 max-lg:py-2.5">
+              <div
+                class="flex flex-col gap-1 max-lg:rounded-xl max-lg:border max-lg:border-outline-variant/55 max-lg:bg-surface-container-lowest/45 max-lg:px-4 max-lg:py-2.5">
                 <dt class="font-label text-label-sm text-outline uppercase">LOCATION</dt>
                 <dd class="font-title text-title-md text-on-surface-variant">Guwahati, Assam, India</dd>
               </div>
             </dl>
           </div>
 
-          <div class="reveal-item lg:col-span-6 lg:col-start-7 glass-panel rounded-lg border border-outline-variant p-5 sm:p-8 md:p-10">
+          <div
+            class="reveal-item lg:col-span-6 lg:col-start-7 glass-panel rounded-lg border border-outline-variant p-5 sm:p-8 md:p-10">
             <div class="flex flex-col gap-1 pb-gutter-lg">
               <h3 class="font-headline text-headline-sm text-on-surface">Tell us about your project</h3>
               <p class="font-body text-body-sm text-on-surface-variant">Fields marked * are required.</p>
@@ -834,8 +904,8 @@
                 data-component-variant="text" class="flex flex-col gap-gutter-xs">
                 <span data-design-text-token="label-lg" class="font-body text-label-lg text-on-surface">Your Name
                   *</span>
-                <input type="text" id="clientName" name="name" autocomplete="name" placeholder="Your full name"
-                  required aria-invalid="false" data-error="nameError"
+                <input type="text" id="clientName" name="name" autocomplete="name" placeholder="Your full name" required
+                  aria-invalid="false" data-error="nameError"
                   class="w-full rounded px-gutter-md py-3 bg-surface-container-lowest/26 border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:border-secondary focus:ring-2 focus:ring-secondary/30 focus:outline-none">
                 <span id="nameError" hidden class="font-body text-body-sm text-error">Please enter your name.</span>
               </label>
@@ -955,18 +1025,25 @@
           <div class="flex flex-col gap-gutter-xs">
             <h3 class="font-label text-label-sm text-outline uppercase">Studio</h3>
             <ul class="flex flex-col gap-1 font-body text-body-sm text-on-surface-variant">
-              <li><a href="#services" class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">Services</a></li>
-              <li><a href="#projects" class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">Projects</a></li>
-              <li><a href="#about" class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">About</a></li>
-              <li><a href="#contact" class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">Contact</a></li>
+              <li><a href="#services"
+                  class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">Services</a></li>
+              <li><a href="#projects"
+                  class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">Projects</a></li>
+              <li><a href="#about" class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">About</a>
+              </li>
+              <li><a href="#contact"
+                  class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">Contact</a></li>
             </ul>
           </div>
 
           <div class="flex flex-col gap-gutter-xs">
             <h3 class="font-label text-label-sm text-outline uppercase">Contact</h3>
             <ul class="flex flex-col gap-1 font-body text-body-sm text-on-surface-variant">
-              <li><a href="mailto:webora54@gmail.com" class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface break-all">webora54@gmail.com</a></li>
-              <li><a href="tel:+919282998111" class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">+91 92829 98111</a></li>
+              <li><a href="mailto:webora54@gmail.com"
+                  class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface break-all">webora54@gmail.com</a>
+              </li>
+              <li><a href="tel:+919282998111"
+                  class="inline-flex items-center min-h-[36px] py-1 hover:text-on-surface">+91 92829 98111</a></li>
               <li><span class="inline-flex items-center min-h-[36px] py-1">Guwahati, Assam</span></li>
             </ul>
           </div>
@@ -986,7 +1063,8 @@
       <div
         class="pt-gutter-lg border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-gutter-md font-body text-body-sm text-outline">
         <p>© 2026 WeBOra. All rights reserved.</p>
-        <a href="#home" class="inline-flex items-center min-h-[44px] gap-1.5 text-on-surface-variant hover:text-secondary">
+        <a href="#home"
+          class="inline-flex items-center min-h-[44px] gap-1.5 text-on-surface-variant hover:text-secondary">
           <span>Back to top</span>
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
         </a>

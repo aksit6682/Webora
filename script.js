@@ -130,7 +130,22 @@
       brandHomeLink.addEventListener('click', () => lockDuringSmoothScroll(navLinks[0]));
     }
 
+    let cachedOffsets = [];
+    let headerRafId = null;
+
+    function refreshSectionOffsets() {
+      cachedOffsets = navLinks.map((link) => {
+        const targetId = link.getAttribute('data-nav-target');
+        const section = targetId ? document.getElementById(targetId) : null;
+        return {
+          link,
+          top: section ? section.offsetTop : Infinity
+        };
+      });
+    }
+
     function updateHeader() {
+      headerRafId = null;
       if (isClickScrolling) {
         clearTimeout(clickLockTimer);
         clickLockTimer = setTimeout(() => {
@@ -141,20 +156,29 @@
 
       const scrollMid = window.scrollY + window.innerHeight * 0.35;
       let currentLink = navLinks[0];
-      navLinks.forEach((link) => {
-        const targetId = link.getAttribute('data-nav-target');
-        const section = targetId ? document.getElementById(targetId) : null;
-        if (section && section.offsetTop <= scrollMid) {
-          currentLink = link;
+      for (let i = 0; i < cachedOffsets.length; i++) {
+        if (cachedOffsets[i].top <= scrollMid) {
+          currentLink = cachedOffsets[i].link;
         }
-      });
+      }
 
       if (currentLink && currentLink !== activeNavLink) {
         setActiveLink(currentLink);
       }
     }
 
-    window.addEventListener('scroll', updateHeader, { passive: true });
+    function scheduleHeaderUpdate() {
+      if (headerRafId === null) {
+        headerRafId = requestAnimationFrame(updateHeader);
+      }
+    }
+
+    refreshSectionOffsets();
+    window.addEventListener('resize', () => {
+      refreshSectionOffsets();
+      scheduleHeaderUpdate();
+    }, { passive: true });
+    window.addEventListener('scroll', scheduleHeaderUpdate, { passive: true });
     updateHeader();
   }
 
@@ -240,6 +264,7 @@
       }
     });
 
+    let remainingReveals = revealEls.length;
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -247,6 +272,10 @@
             entry.target.classList.remove('will-animate');
             entry.target.classList.add('is-visible');
             observer.unobserve(entry.target);
+            remainingReveals--;
+            if (remainingReveals <= 0) {
+              observer.disconnect();
+            }
           }
         });
       },
@@ -384,21 +413,35 @@
       newChildren.forEach((child) => heading.appendChild(child));
     }
 
+    function releaseKineticLayerLater(heading) {
+      heading.classList.add('is-kinetic-animating');
+      setTimeout(() => {
+        heading.classList.remove('is-kinetic-animating');
+      }, 950);
+    }
+
     kineticHeadings.forEach((heading) => splitHeadingToKineticChars(heading));
     const heroH1 = document.querySelector('#home h1');
     if (heroH1) {
       heroH1.classList.add('is-kinetic-hero');
+      releaseKineticLayerLater(heroH1);
     }
 
     const isScrollableViewport =
       window.innerHeight < document.documentElement.scrollHeight - 100;
     if (isScrollableViewport && 'IntersectionObserver' in window) {
+      let remainingHeadings = kineticHeadings.length - (heroH1 ? 1 : 0);
       const kio = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
               entry.target.classList.add('is-kinetic-visible');
+              releaseKineticLayerLater(entry.target);
               kio.unobserve(entry.target);
+              remainingHeadings--;
+              if (remainingHeadings <= 0) {
+                kio.disconnect();
+              }
             }
           });
         },
@@ -409,7 +452,10 @@
       });
     } else {
       kineticHeadings.forEach((heading) => {
-        if (heading !== heroH1) heading.classList.add('is-kinetic-visible');
+        if (heading !== heroH1) {
+          heading.classList.add('is-kinetic-visible');
+          releaseKineticLayerLater(heading);
+        }
       });
     }
   }
@@ -764,66 +810,6 @@
     });
   }
 
-  function initHeroWorkspaceParallax() {
-    const stage = document.querySelector('#heroWorkspace .ws-stage');
-    const heroSection = document.getElementById('home');
-    const finePointer =
-      window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-
-    if (prefersReduced || !finePointer || !stage || !heroSection) return;
-
-    const baseRx = 3;
-    const baseRy = -8;
-    let targetNx = 0;
-    let targetNy = 0;
-    let curNx = 0;
-    let curNy = 0;
-    let rafId = null;
-
-    function tickParallax() {
-      rafId = null;
-      curNx += (targetNx - curNx) * 0.09;
-      curNy += (targetNy - curNy) * 0.09;
-
-      stage.style.setProperty('--ws-rx', `${(baseRx - curNy * 3.8).toFixed(2)}deg`);
-      stage.style.setProperty('--ws-ry', `${(baseRy + curNx * 4.6).toFixed(2)}deg`);
-      stage.style.setProperty('--ws-px', `${(curNx * 7).toFixed(2)}px`);
-      stage.style.setProperty('--ws-py', `${(curNy * 5).toFixed(2)}px`);
-
-      if (Math.abs(targetNx - curNx) > 0.004 || Math.abs(targetNy - curNy) > 0.004) {
-        rafId = requestAnimationFrame(tickParallax);
-      }
-    }
-
-    function scheduleTick() {
-      if (rafId === null) {
-        rafId = requestAnimationFrame(tickParallax);
-      }
-    }
-
-    heroSection.addEventListener(
-      'pointermove',
-      (event) => {
-        if (prefersReduced) return;
-        const rect = heroSection.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        targetNx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
-        targetNy = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
-        scheduleTick();
-      },
-      { passive: true }
-    );
-
-    const resetParallax = () => {
-      targetNx = 0;
-      targetNy = 0;
-      scheduleTick();
-    };
-
-    heroSection.addEventListener('pointerleave', resetParallax);
-    window.addEventListener('blur', resetParallax);
-  }
-
   function initHeroScrollFallback() {
     const supportsViewTimeline =
       CSS.supports &&
@@ -834,14 +820,20 @@
     if (prefersReduced || supportsViewTimeline || !heroStage || !heroSection) return;
 
     let ticking = false;
+    let cachedHeight = Math.max(heroSection.offsetHeight, 1);
+
+    function updateHeight() {
+      cachedHeight = Math.max(heroSection.offsetHeight, 1);
+    }
+
     function syncHeroExit() {
       ticking = false;
-      const height = Math.max(heroSection.offsetHeight, 1);
-      const progress = Math.min(Math.max(window.scrollY / (height * 0.85), 0), 1);
+      const progress = Math.min(Math.max(window.scrollY / (cachedHeight * 0.85), 0), 1);
       heroStage.style.opacity = String((1 - progress * 0.85).toFixed(3));
       heroStage.style.transform = `translate3d(0, ${(-progress * 32).toFixed(1)}px, 0) scale(${(1 - progress * 0.035).toFixed(4)})`;
     }
 
+    window.addEventListener('resize', updateHeight, { passive: true });
     window.addEventListener(
       'scroll',
       () => {
@@ -855,7 +847,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Real-Time 3D Interactive Water Surface (FBO Wave Solver + Refraction, Caustics & Fresnel Optics)
+     7. Unified Real-Time 3D Interactive Water + Sculpture Stage (Single WebGL Context)
      ------------------------------------------------------------------------ */
   const WATER_PACK_GLSL = `
     vec2 encode16(float v) {
@@ -873,23 +865,57 @@
       return u * 2.0 - 1.0;
     }
 
-    // Smooth cubic Hermite interpolation over nearest-sampled 16-bit FBO heightfield
-    float sampleWaterHeight(sampler2D map, vec2 uv, vec2 texel) {
-      vec2 grid = uv / texel - 0.5;
-      vec2 iGrid = floor(grid);
-      vec2 f = clamp(grid - iGrid, 0.0, 1.0);
-      vec2 s = f * f * (3.0 - 2.0 * f);
-      vec2 uv00 = (iGrid + 0.5) * texel;
-      vec2 uv10 = uv00 + vec2(texel.x, 0.0);
-      vec2 uv01 = uv00 + vec2(0.0, texel.y);
-      vec2 uv11 = uv00 + texel;
+    // 9-tap C1 quadratic B-spline height + analytic gradient (55% fewer texture fetches)
+    vec3 sampleWaterHeightAndGrad(sampler2D map, vec2 uv, vec2 texel) {
+      vec2 tc = uv / texel - 0.5;
+      vec2 c = floor(tc + 0.5);
+      vec2 f = clamp(tc - c, -0.5, 0.5);
 
-      float h00 = decode16(texture2D(map, clamp(uv00, 0.0, 1.0)).rg);
-      float h10 = decode16(texture2D(map, clamp(uv10, 0.0, 1.0)).rg);
-      float h01 = decode16(texture2D(map, clamp(uv01, 0.0, 1.0)).rg);
-      float h11 = decode16(texture2D(map, clamp(uv11, 0.0, 1.0)).rg);
+      vec3 bx = vec3(
+        0.5 * (0.5 - f.x) * (0.5 - f.x),
+        0.75 - f.x * f.x,
+        0.5 * (0.5 + f.x) * (0.5 + f.x)
+      );
+      vec3 by = vec3(
+        0.5 * (0.5 - f.y) * (0.5 - f.y),
+        0.75 - f.y * f.y,
+        0.5 * (0.5 + f.y) * (0.5 + f.y)
+      );
+      vec3 dbx = vec3(f.x - 0.5, -2.0 * f.x, f.x + 0.5);
+      vec3 dby = vec3(f.y - 0.5, -2.0 * f.y, f.y + 0.5);
 
-      return mix(mix(h00, h10, s.x), mix(h01, h11, s.x), s.y);
+      float xm1 = clamp((c.x - 0.5) * texel.x, 0.0, 1.0);
+      float x0  = clamp((c.x + 0.5) * texel.x, 0.0, 1.0);
+      float xp1 = clamp((c.x + 1.5) * texel.x, 0.0, 1.0);
+      float ym1 = clamp((c.y - 0.5) * texel.y, 0.0, 1.0);
+      float y0  = clamp((c.y + 0.5) * texel.y, 0.0, 1.0);
+      float yp1 = clamp((c.y + 1.5) * texel.y, 0.0, 1.0);
+
+      vec3 rowM1 = vec3(
+        decode16(texture2D(map, vec2(xm1, ym1)).rg),
+        decode16(texture2D(map, vec2(x0,  ym1)).rg),
+        decode16(texture2D(map, vec2(xp1, ym1)).rg)
+      );
+      vec3 row0 = vec3(
+        decode16(texture2D(map, vec2(xm1, y0)).rg),
+        decode16(texture2D(map, vec2(x0,  y0)).rg),
+        decode16(texture2D(map, vec2(xp1, y0)).rg)
+      );
+      vec3 rowP1 = vec3(
+        decode16(texture2D(map, vec2(xm1, yp1)).rg),
+        decode16(texture2D(map, vec2(x0,  yp1)).rg),
+        decode16(texture2D(map, vec2(xp1, yp1)).rg)
+      );
+
+      float rM1 = dot(bx, rowM1);
+      float r0  = dot(bx, row0);
+      float rP1 = dot(bx, rowP1);
+
+      float hC = by.x * rM1 + by.y * r0 + by.z * rP1;
+      float dhdx = (by.x * dot(dbx, rowM1) + by.y * dot(dbx, row0) + by.z * dot(dbx, rowP1)) * 2.0;
+      float dhdy = (dby.x * rM1 + dby.y * r0 + dby.z * rP1) * 2.0;
+
+      return vec3(hC, dhdx, dhdy);
     }
   `;
 
@@ -1059,13 +1085,9 @@
     }
 
     void main() {
-      float hC = sampleWaterHeight(uWaterMap, vUv, uWaterTexel);
-      float hL = sampleWaterHeight(uWaterMap, vUv - vec2(uWaterTexel.x, 0.0), uWaterTexel);
-      float hR = sampleWaterHeight(uWaterMap, vUv + vec2(uWaterTexel.x, 0.0), uWaterTexel);
-      float hD = sampleWaterHeight(uWaterMap, vUv - vec2(0.0, uWaterTexel.y), uWaterTexel);
-      float hU = sampleWaterHeight(uWaterMap, vUv + vec2(0.0, uWaterTexel.y), uWaterTexel);
-
-      vec2 fboGrad = vec2(hR - hL, hU - hD);
+      vec3 waterSample = sampleWaterHeightAndGrad(uWaterMap, vUv, uWaterTexel);
+      float hC = waterSample.x;
+      vec2 fboGrad = waterSample.yz;
 
       // Perspective-scaled world coordinates coupled cleanly to scroll
       float perspY = mix(1.38, 0.86, clamp(vUv.y, 0.0, 1.0));
@@ -1127,26 +1149,26 @@
 
       // Balanced translucency: calm water preserves crisp text legibility; ripples & swells glow organically
       float ambientVis = smoothstep(0.008, 0.14, slopeMag + caustic * 0.06);
-      float rippleVis = smoothstep(0.0018, 0.055, rippleStrength);
+      float rippleVis = smoothstep(0.0015, 0.052, rippleStrength);
 
       float alphaDark = clamp(
-        0.045 * ambientVis +
-        caustic * 0.052 +
-        fresnel * 0.16 +
-        (specSharp * 0.22 + specBroad * 0.05) +
-        rippleVis * (0.14 + rippleStrength * 0.28),
+        0.025 * ambientVis +
+        caustic * 0.042 +
+        fresnel * 0.14 +
+        (specSharp * 0.18 + specBroad * 0.04) +
+        rippleVis * (0.18 + rippleStrength * 0.34),
         0.0,
-        0.34
+        0.36
       );
 
       float alphaLight = clamp(
-        0.040 * ambientVis +
-        caustic * 0.042 +
-        fresnel * 0.15 +
-        (specSharp * 0.20 + specBroad * 0.045) +
-        rippleVis * (0.15 + rippleStrength * 0.30),
+        0.022 * ambientVis +
+        caustic * 0.036 +
+        fresnel * 0.13 +
+        (specSharp * 0.18 + specBroad * 0.04) +
+        rippleVis * (0.19 + rippleStrength * 0.36),
         0.0,
-        0.32
+        0.34
       );
 
       gl_FragColor = vec4(finalCol, uIsDark > 0.5 ? alphaDark : alphaLight);
@@ -1175,6 +1197,7 @@
       fragmentShader: WATER_SIM_FRAGMENT_SHADER,
       depthTest: false,
       depthWrite: false,
+      toneMapped: false,
       uniforms: {
         uPrevTex: { value: readTarget.texture },
         uTexel: { value: new THREE.Vector2(1 / simW, 1 / simH) },
@@ -1209,6 +1232,7 @@
       transparent: true,
       depthTest: false,
       depthWrite: false,
+      toneMapped: false,
       blending: THREE.NormalBlending,
       uniforms: {
         uWaterMap: { value: readTarget.texture },
@@ -1242,348 +1266,24 @@
         writeTarget = tmp;
         simMaterial.uniforms.uPrevTex.value = readTarget.texture;
         renderMaterial.uniforms.uWaterMap.value = readTarget.texture;
+      },
+      dispose() {
+        readTarget.dispose();
+        writeTarget.dispose();
+        simQuadGeom.dispose();
+        simMaterial.dispose();
+        renderMaterial.dispose();
       }
     };
   }
 
-  function initWaterCursor() {
-    const canvas = document.getElementById('webora-webgl-canvas');
-    const backdrop = canvas ? canvas.closest('.ambient-nebula') : null;
-
-    function enableFallback() {
-      if (backdrop) backdrop.classList.add('water-fallback-active');
-    }
-
-    if (!canvas || typeof THREE === 'undefined' || prefersReduced) {
-      enableFallback();
-      return null;
-    }
-
-    function getMetrics() {
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(rect.width || window.innerWidth, 1);
-      const h = Math.max(rect.height || window.innerHeight, 1);
-      const isCompact = w < 768;
-      const isSmallPhone = w < 540;
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, isSmallPhone ? 1.15 : (isCompact ? 1.25 : 1.5));
-      return {
-        left: rect.left || 0,
-        top: rect.top || 0,
-        w,
-        h,
-        isCompact,
-        isSmallPhone,
-        pixelRatio
-      };
-    }
-
-    try {
-      let metrics = getMetrics();
-      const simW = metrics.isSmallPhone ? 128 : (metrics.isCompact ? 160 : 288);
-      const simH = metrics.isSmallPhone ? 84 : (metrics.isCompact ? 104 : 168);
-      const isLowPower = metrics.isCompact && navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-      const renderer = new THREE.WebGLRenderer({
-        canvas,
-        alpha: true,
-        antialias: false,
-        powerPreference: 'default'
-      });
-      renderer.setPixelRatio(metrics.pixelRatio);
-      renderer.setSize(metrics.w, metrics.h, false);
-
-      const waterSim = createWaterSimulation(metrics, renderer, simW, simH);
-      scene.add(waterSim.waterMesh);
-
-      const pointer = {
-        active: false,
-        ndcX: 0,
-        ndcY: 0,
-        waterUvX: 0.5,
-        waterUvY: 0.5,
-        prevWaterUvX: 0.5,
-        prevWaterUvY: 0.5,
-        pendingSplashU: 0.5,
-        pendingSplashV: 0.5,
-        pendingSplashStrength: 0
-      };
-
-      const clock = new THREE.Clock();
-      let rafId = null;
-      let contextLost = false;
-      let nextIdleDrop = 1.6;
-      let prevScrollY = window.scrollY || 0;
-      let compactAcc = 0;
-
-      function queueSplash(ndcX, ndcY, strength) {
-        if (prefersReduced || contextLost) return;
-        pointer.pendingSplashU = ndcX * 0.5 + 0.5;
-        pointer.pendingSplashV = ndcY * 0.5 + 0.5;
-        pointer.pendingSplashStrength = Math.max(pointer.pendingSplashStrength, strength);
-      }
-
-      // Gentle initial surface droplet so visitors see living fluid ripples right on load
-      queueSplash(0.18, -0.08, 0.34);
-
-      function renderFrame() {
-        if (contextLost) return;
-        const dt = Math.min(clock.getDelta(), 0.04) || 0.016;
-        const elapsed = clock.elapsedTime;
-
-        // Throttle mobile frame cadence gently to prevent overheating while preserving smooth water motion
-        if (metrics.isCompact) {
-          compactAcc += dt;
-          if (compactAcc < 0.026 && pointer.pendingSplashStrength <= 0.01) {
-            return;
-          }
-          compactAcc = 0;
-        }
-
-        if (!waterSim.waterMesh.visible) {
-          renderer.clear();
-          return;
-        }
-
-        const prevTarget = renderer.getRenderTarget();
-        const targetWaterU = pointer.ndcX * 0.5 + 0.5;
-        const targetWaterV = pointer.ndcY * 0.5 + 0.5;
-
-        pointer.prevWaterUvX = pointer.waterUvX;
-        pointer.prevWaterUvY = pointer.waterUvY;
-        pointer.waterUvX += (targetWaterU - pointer.waterUvX) * 0.65;
-        pointer.waterUvY += (targetWaterV - pointer.waterUvY) * 0.65;
-
-        const aspect = metrics.w / Math.max(metrics.h, 1);
-        const moveUvDist = Math.hypot(
-          (pointer.waterUvX - pointer.prevWaterUvX) * aspect,
-          pointer.waterUvY - pointer.prevWaterUvY
-        );
-
-        // Occasional subtle surface raindrop when cursor is idle so the 3D water stays naturally alive
-        if (!pointer.active && pointer.pendingSplashStrength <= 0.01 && elapsed >= nextIdleDrop) {
-          nextIdleDrop = elapsed + 3.2 + (Math.sin(elapsed * 1.7) * 0.5 + 0.5) * 1.4;
-          const rx = Math.sin(elapsed * 0.93) * 0.56;
-          const ry = Math.cos(elapsed * 0.71) * 0.48;
-          pointer.pendingSplashU = rx * 0.5 + 0.5;
-          pointer.pendingSplashV = ry * 0.5 + 0.5;
-          pointer.pendingSplashStrength = 0.22;
-        }
-
-        const simU = waterSim.simMaterial.uniforms;
-        if (pointer.pendingSplashStrength > 0.01) {
-          simU.uBrushA.value.set(pointer.pendingSplashU, pointer.pendingSplashV);
-          simU.uBrushB.value.set(pointer.pendingSplashU, pointer.pendingSplashV);
-          simU.uBrushParams.value.set(0, 0, pointer.pendingSplashStrength, elapsed);
-          pointer.pendingSplashStrength = 0;
-        } else if (pointer.active && moveUvDist > 0.00045) {
-          const brushStrength = THREE.MathUtils.clamp(moveUvDist * 24.0, 0.20, 0.78);
-          const uvSpeed = THREE.MathUtils.clamp(moveUvDist / dt, 0, 2.6);
-          simU.uBrushA.value.set(pointer.prevWaterUvX, pointer.prevWaterUvY);
-          simU.uBrushB.value.set(pointer.waterUvX, pointer.waterUvY);
-          simU.uBrushParams.value.set(brushStrength, uvSpeed, 0, elapsed);
-        } else {
-          simU.uBrushParams.value.set(0, 0, 0, elapsed);
-        }
-
-        // Substep 1: Inject stroke + propagate wave field
-        renderer.setRenderTarget(waterSim.writeTarget);
-        renderer.render(waterSim.simScene, waterSim.simCamera);
-        waterSim.swap();
-
-        // Substep 2: Smooth propagation step on capable hardware
-        if (!isLowPower) {
-          simU.uBrushParams.value.set(0, 0, 0, elapsed);
-          renderer.setRenderTarget(waterSim.writeTarget);
-          renderer.render(waterSim.simScene, waterSim.simCamera);
-          waterSim.swap();
-        }
-
-        const rendU = waterSim.renderMaterial.uniforms;
-        rendU.uTime.value = elapsed;
-        rendU.uAspect.value = aspect;
-        rendU.uScrollOffset.value.set(0, (window.scrollY || 0) / Math.max(metrics.h, 1) * 0.45);
-
-        renderer.setRenderTarget(prevTarget);
-        renderer.render(scene, camera);
-      }
-
-      function animate() {
-        renderFrame();
-        if (!prefersReduced && !contextLost && document.visibilityState !== 'hidden') {
-          rafId = requestAnimationFrame(animate);
-        } else {
-          rafId = null;
-        }
-      }
-
-      function handleResize() {
-        metrics = getMetrics();
-        renderer.setPixelRatio(metrics.pixelRatio);
-        renderer.setSize(metrics.w, metrics.h, false);
-        const aspect = metrics.w / Math.max(metrics.h, 1);
-        waterSim.simMaterial.uniforms.uAspect.value = aspect;
-        waterSim.renderMaterial.uniforms.uAspect.value = aspect;
-        waterSim.waterMesh.visible = !prefersReduced;
-      }
-
-      function handleMove(clientX, clientY) {
-        const ndcX = ((clientX - metrics.left) / Math.max(metrics.w, 1)) * 2 - 1;
-        const ndcY = -((clientY - metrics.top) / Math.max(metrics.h, 1)) * 2 + 1;
-        pointer.ndcX = ndcX;
-        pointer.ndcY = ndcY;
-
-        if (!pointer.active) {
-          pointer.active = true;
-          const u = ndcX * 0.5 + 0.5;
-          const v = ndcY * 0.5 + 0.5;
-          pointer.waterUvX = u;
-          pointer.waterUvY = v;
-          pointer.prevWaterUvX = u;
-          pointer.prevWaterUvY = v;
-          queueSplash(ndcX, ndcY, 0.42);
-        }
-      }
-
-      if (!prefersReduced) {
-        if ('PointerEvent' in window) {
-          window.addEventListener(
-            'pointermove',
-            (event) => {
-              handleMove(event.clientX, event.clientY);
-            },
-            { passive: true }
-          );
-
-          window.addEventListener(
-            'pointerdown',
-            (event) => {
-              const ndcX = ((event.clientX - metrics.left) / Math.max(metrics.w, 1)) * 2 - 1;
-              const ndcY = -((event.clientY - metrics.top) / Math.max(metrics.h, 1)) * 2 + 1;
-              pointer.ndcX = ndcX;
-              pointer.ndcY = ndcY;
-              const u = ndcX * 0.5 + 0.5;
-              const v = ndcY * 0.5 + 0.5;
-              pointer.waterUvX = u;
-              pointer.waterUvY = v;
-              pointer.prevWaterUvX = u;
-              pointer.prevWaterUvY = v;
-              pointer.active = true;
-              queueSplash(ndcX, ndcY, 0.92);
-            },
-            { passive: true }
-          );
-        } else {
-          window.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY), { passive: true });
-        }
-
-        // Native passive touch wake & splash so mobile water responds directly to finger taps and swipes
-        window.addEventListener(
-          'touchstart',
-          (event) => {
-            const touch = event.touches && event.touches[0];
-            if (!touch) return;
-            const ndcX = ((touch.clientX - metrics.left) / Math.max(metrics.w, 1)) * 2 - 1;
-            const ndcY = -((touch.clientY - metrics.top) / Math.max(metrics.h, 1)) * 2 + 1;
-            pointer.ndcX = ndcX;
-            pointer.ndcY = ndcY;
-            const u = ndcX * 0.5 + 0.5;
-            const v = ndcY * 0.5 + 0.5;
-            pointer.waterUvX = u;
-            pointer.waterUvY = v;
-            pointer.prevWaterUvX = u;
-            pointer.prevWaterUvY = v;
-            pointer.active = true;
-            queueSplash(ndcX, ndcY, 0.85);
-          },
-          { passive: true }
-        );
-
-        window.addEventListener(
-          'touchmove',
-          (event) => {
-            const touch = event.touches && event.touches[0];
-            if (!touch) return;
-            handleMove(touch.clientX, touch.clientY);
-          },
-          { passive: true }
-        );
-
-        window.addEventListener('touchend', () => { pointer.active = false; }, { passive: true });
-        window.addEventListener('touchcancel', () => { pointer.active = false; }, { passive: true });
-
-        // Subtle fluid response when scrolling fast across sections
-        window.addEventListener(
-          'scroll',
-          () => {
-            const curY = window.scrollY || 0;
-            const deltaY = Math.abs(curY - prevScrollY);
-            prevScrollY = curY;
-            if (deltaY > 42 && !pointer.active) {
-              nextIdleDrop = Math.min(nextIdleDrop, clock.elapsedTime + 0.08);
-            }
-          },
-          { passive: true }
-        );
-
-        document.addEventListener('mouseleave', () => { pointer.active = false; }, { passive: true });
-        window.addEventListener('blur', () => { pointer.active = false; }, { passive: true });
-      }
-
-      canvas.addEventListener('webglcontextlost', (e) => {
-        e.preventDefault();
-        contextLost = true;
-        if (rafId !== null) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-        enableFallback();
-      });
-
-      canvas.addEventListener('webglcontextrestored', () => {
-        contextLost = false;
-        if (backdrop) backdrop.classList.remove('water-fallback-active');
-        waterSim.simMaterial.uniforms.uReset.value = 1.0;
-        if (!prefersReduced && rafId === null) {
-          clock.getDelta();
-          animate();
-        }
-      });
-
-      if ('ResizeObserver' in window) {
-        new ResizeObserver(handleResize).observe(canvas);
-      } else {
-        window.addEventListener('resize', handleResize);
-      }
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') {
-          if (rafId !== null) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
-          }
-        } else if (!prefersReduced && !contextLost && rafId === null) {
-          clock.getDelta();
-          animate();
-        }
-      });
-
-      animate();
-
-      return (isDark) => {
-        waterSim.renderMaterial.uniforms.uIsDark.value = isDark ? 1.0 : 0.0;
-      };
-    } catch (_) {
-      enableFallback();
-      return null;
-    }
-  }
-
   function initLiquidGlassReflections() {
-    if (prefersReduced) return;
+    const finePointer =
+      window.matchMedia && window.matchMedia('(hover: fine)').matches;
+    if (prefersReduced || !finePointer) return;
 
     let activePanel = null;
+    let cachedRect = null;
     let targetX = 0;
     let targetY = 0;
     let currentX = 0;
@@ -1611,6 +1311,12 @@
       }
     }
 
+    const invalidateRect = () => {
+      cachedRect = null;
+    };
+    window.addEventListener('scroll', invalidateRect, { passive: true });
+    window.addEventListener('resize', invalidateRect, { passive: true });
+
     document.addEventListener(
       'pointermove',
       (event) => {
@@ -1622,14 +1328,17 @@
             : null;
         if (!panel || panel.closest('#siteHeader')) {
           activePanel = null;
+          cachedRect = null;
           return;
         }
 
-        const rect = panel.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
+        if (panel !== activePanel || !cachedRect) {
+          cachedRect = panel.getBoundingClientRect();
+        }
+        if (!cachedRect.width || !cachedRect.height) return;
 
-        const nextX = event.clientX - rect.left;
-        const nextY = event.clientY - rect.top;
+        const nextX = event.clientX - cachedRect.left;
+        const nextY = event.clientY - cachedRect.top;
 
         if (panel !== activePanel) {
           activePanel = panel;
@@ -1769,37 +1478,87 @@
     });
   }
 
-  function initSculptureStage() {
-    const canvas = document.getElementById('webora-sculpture-canvas');
-    if (!canvas || typeof THREE === 'undefined') {
-      return { setTheme: () => {}, setServiceIndex: () => {} };
+  function initWebora3DStage() {
+    const canvas = document.getElementById('webora-webgl-canvas');
+    const backdrop = canvas ? canvas.closest('.ambient-nebula') : null;
+
+    function enableFallback() {
+      if (backdrop) backdrop.classList.add('water-fallback-active');
     }
+
+    if (!canvas || typeof THREE === 'undefined') {
+      enableFallback();
+      return { setTheme: () => {}, setReducedMotion: () => {} };
+    }
+
+    function getDeviceProfile(w, h) {
+      const isSmallPhone = w < 440;
+      const isCompact = w < 768;
+      const cores = navigator.hardwareConcurrency || 4;
+      const mem = navigator.deviceMemory || 4;
+      const isLowEnd = (isCompact && (cores <= 4 || mem <= 3)) || cores <= 2;
+      const nativeDpr = window.devicePixelRatio || 1;
+      const baseDpr = isLowEnd
+        ? 1.0
+        : Math.min(nativeDpr, isSmallPhone ? 1.15 : (isCompact ? 1.25 : 1.5));
+      return {
+        left: 0,
+        top: 0,
+        w: Math.max(w, 1),
+        h: Math.max(h, 1),
+        isSmallPhone,
+        isCompact,
+        isLowEnd,
+        pixelRatio: baseDpr
+      };
+    }
+
+    let metrics = getDeviceProfile(window.innerWidth, window.innerHeight);
 
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
         alpha: true,
-        antialias: true,
-        powerPreference: 'high-performance'
+        antialias: !metrics.isLowEnd,
+        powerPreference: metrics.isCompact ? 'default' : 'high-performance'
       });
     } catch (_) {
-      return { setTheme: () => {}, setServiceIndex: () => {} };
+      enableFallback();
+      return { setTheme: () => {}, setReducedMotion: () => {} };
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : 1.75);
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.autoClear = false;
+    renderer.setPixelRatio(metrics.pixelRatio);
+    renderer.setSize(metrics.w, metrics.h, false);
     if ('toneMapping' in renderer && THREE.ACESFilmicToneMapping) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 0.96;
     }
 
+    // 1. Water Surface Scene + FBO Wave Simulation
+    const simW = metrics.isLowEnd ? 112 : (metrics.isSmallPhone ? 128 : (metrics.isCompact ? 160 : 272));
+    const simH = metrics.isLowEnd ? 72 : (metrics.isSmallPhone ? 84 : (metrics.isCompact ? 104 : 160));
+    const waterScene = new THREE.Scene();
+    const waterCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    let waterSim = null;
+    try {
+      waterSim = createWaterSimulation(metrics, renderer, simW, simH);
+      waterScene.add(waterSim.waterMesh);
+    } catch (_) {
+      enableFallback();
+    }
+
+    if (prefersReduced || !waterSim) {
+      enableFallback();
+    }
+
+    // 2. Hero 3D Sculpture Scene
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / Math.max(window.innerHeight, 1), 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(40, metrics.w / Math.max(metrics.h, 1), 0.1, 100);
     camera.position.set(0, 0, 12);
 
-    // Dual studio softbox environments: original light-mode calibration + high-contrast liquid-glass dark mode
+    // Dual studio softbox environments: light-mode calibration + high-contrast liquid-glass dark mode
     let lightEnvTex = null;
     let darkEnvTex = null;
     try {
@@ -1835,7 +1594,6 @@
         lightEnvTex = pmrem.fromScene(lightEnvScene, 0.035).texture;
         lightSoftboxMats.forEach((m) => m.dispose());
 
-        // Dark-mode studio softbox: deep sapphire cavity + sharp electric-blue/cyan specular ribbons
         const darkEnvScene = new THREE.Scene();
         darkEnvScene.background = new THREE.Color(0x02091b);
         const stripGeo = new THREE.PlaneGeometry(14, 3.2);
@@ -1898,14 +1656,18 @@
     violetLight.position.set(5, -3, 5);
     scene.add(violetLight);
 
-    const coralLight = new THREE.PointLight(0xff8066, 1.15, 20);
-    coralLight.position.set(-3, -5, 4);
-    scene.add(coralLight);
+    // On compact/low-power mobile devices, rely on PMREM studio softboxes for the 4th warm rim to cut per-pixel lighting loops
+    const coralLight = (!metrics.isCompact && !metrics.isLowEnd)
+      ? new THREE.PointLight(0xff8066, 1.15, 20)
+      : null;
+    if (coralLight) {
+      coralLight.position.set(-3, -5, 4);
+      scene.add(coralLight);
+    }
 
     const heroTimeUniform = { value: 0.0 };
     const heroDarkUniform = { value: 0.0 };
 
-    // Multi-color glossy & translucent physical material (preserves light mode, deep liquid-glass optics in dark mode)
     const matHeroGradient = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       roughness: 0.12,
@@ -1950,7 +1712,6 @@
           lightGrad = mix(lightGrad, cVioletLight, smoothstep(0.20, 0.86, wB) * 0.78);
           lightGrad = mix(lightGrad, cCoralLight, smoothstep(0.46, 0.92, wC) * 0.44);
 
-          // Rich dark-mode liquid glass palette: deep sapphire shadows, electric blue body, vibrant cyan & violet-blue bands
           vec3 dRoyal      = vec3(0.025, 0.145, 0.560);
           vec3 dElectric   = vec3(0.065, 0.430, 1.000);
           vec3 dCyan       = vec3(0.015, 0.800, 0.980);
@@ -1959,7 +1720,6 @@
           darkGrad = mix(darkGrad, dCyan, smoothstep(0.32, 0.90, wC) * 0.82);
           darkGrad = mix(darkGrad, dVioletBlue, smoothstep(0.24, 0.88, wB) * 0.62);
 
-          vec3 weboraGrad = mix(lightGrad, darkGrad, uHeroDark);
           float ndvGlass = clamp(abs(dot(normalize(vHeroViewNorm), normalize(vHeroViewPos))), 0.0, 1.0);
           float fresnelRim = pow(1.0 - ndvGlass, 2.75);
           vec3 darkBody = mix(darkGrad * 0.58, mix(dElectric, dCyan, wC), fresnelRim * 0.66);
@@ -1980,96 +1740,84 @@
       emissiveIntensity: 0.22,
       roughness: 0.12,
       metalness: 0.14,
-      clearcoat: 1.0,
+      clearcoat: metrics.isLowEnd ? 0.0 : 1.0,
       clearcoatRoughness: 0.05,
       transparent: true,
       opacity: 0.78,
       envMapIntensity: 1.15
     });
 
-    const matElectric = new THREE.MeshPhysicalMaterial({
-      color: 0x176bff,
-      roughness: 0.12,
-      metalness: 0.18,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      envMapIntensity: 1.25
-    });
-
-    const matIce = new THREE.MeshPhysicalMaterial({
-      color: 0xbdebff,
-      roughness: 0.16,
-      metalness: 0.08,
-      clearcoat: 0.95,
-      clearcoatRoughness: 0.05,
-      transparent: true,
-      opacity: 0.86,
-      envMapIntensity: 1.3
-    });
-
-    const matViolet = new THREE.MeshPhysicalMaterial({
+    // Small accent spheres use MeshStandardMaterial + PMREM studio envMap to avoid redundant clearcoat BRDF passes
+    const matViolet = new THREE.MeshStandardMaterial({
       color: 0x7057e8,
-      roughness: 0.14,
+      roughness: 0.10,
       metalness: 0.16,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
+      envMapIntensity: 1.35
+    });
+
+    const matCoral = new THREE.MeshStandardMaterial({
+      color: 0xff8066,
+      roughness: 0.14,
+      metalness: 0.10,
       envMapIntensity: 1.25
     });
 
-    const matCoral = new THREE.MeshPhysicalMaterial({
-      color: 0xff8066,
-      roughness: 0.2,
-      metalness: 0.1,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.08,
-      envMapIntensity: 1.15
-    });
-
-    const matMint = new THREE.MeshPhysicalMaterial({
+    const matMint = new THREE.MeshStandardMaterial({
       color: 0xa5f3e8,
-      roughness: 0.12,
+      roughness: 0.09,
       metalness: 0.08,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
       transparent: true,
       opacity: 0.88,
-      envMapIntensity: 1.3
+      envMapIntensity: 1.38
     });
 
-    // 1. Hero & Ambient Scroll Constellation (Centered Focal Piece, ~50% Larger)
+    // Adaptive geometry tessellation (visually smooth silhouette with reduced mobile vertex count)
+    const knotTubular = (metrics.isCompact || metrics.isLowEnd) ? 88 : 116;
+    const knotRadial = (metrics.isCompact || metrics.isLowEnd) ? 16 : 20;
+    const orbSegLg = (metrics.isCompact || metrics.isLowEnd) ? 18 : 24;
+    const orbSegMd = (metrics.isCompact || metrics.isLowEnd) ? 16 : 20;
+    const orbSegSm = (metrics.isCompact || metrics.isLowEnd) ? 14 : 18;
+
     const heroGroup = new THREE.Group();
-    const heroKnot = new THREE.Mesh(new THREE.TorusKnotGeometry(1.18, 0.34, 144, 24, 2, 3), matHeroGradient);
-    const heroCrystal = new THREE.Mesh(new THREE.IcosahedronGeometry(0.92, 0), matHeroCrystal);
+    const knotGeom = new THREE.TorusKnotGeometry(1.18, 0.34, knotTubular, knotRadial, 2, 3);
+    const crystalGeom = new THREE.IcosahedronGeometry(0.92, 0);
+    const orbVioletGeom = new THREE.SphereGeometry(0.38, orbSegLg, orbSegLg);
+    const orbCoralGeom = new THREE.SphereGeometry(0.28, orbSegMd, orbSegMd);
+    const orbIceGeom = new THREE.SphereGeometry(0.24, orbSegSm, orbSegSm);
+
+    const heroKnot = new THREE.Mesh(knotGeom, matHeroGradient);
+    const heroCrystal = new THREE.Mesh(crystalGeom, matHeroCrystal);
     heroCrystal.position.set(1.85, -0.75, 0.8);
 
-    const orbViolet = new THREE.Mesh(new THREE.SphereGeometry(0.38, 28, 28), matViolet);
+    const orbViolet = new THREE.Mesh(orbVioletGeom, matViolet);
     orbViolet.position.set(-1.65, 1.25, 0.6);
 
-    const orbCoral = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 24), matCoral);
+    const orbCoral = new THREE.Mesh(orbCoralGeom, matCoral);
     orbCoral.position.set(1.5, 1.35, -0.5);
 
-    const orbIce = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 20), matMint);
+    const orbIce = new THREE.Mesh(orbIceGeom, matMint);
     orbIce.position.set(-1.3, -1.25, 0.9);
 
-    // Subtle soft ambient depth shadow halo beneath the floating 3D constellation
     let heroShadow = null;
+    let shTex = null;
+    let shGeom = null;
+    let shMat = null;
     try {
       const shCanvas = document.createElement('canvas');
-      shCanvas.width = 128;
-      shCanvas.height = 128;
+      shCanvas.width = 96;
+      shCanvas.height = 96;
       const shCtx = shCanvas.getContext('2d');
       if (shCtx) {
-        const grad = shCtx.createRadialGradient(64, 64, 6, 64, 64, 62);
+        const grad = shCtx.createRadialGradient(48, 48, 4, 48, 48, 46);
         grad.addColorStop(0, 'rgba(23, 107, 255, 0.22)');
         grad.addColorStop(0.45, 'rgba(112, 87, 232, 0.10)');
         grad.addColorStop(1, 'rgba(23, 107, 255, 0)');
         shCtx.fillStyle = grad;
-        shCtx.fillRect(0, 0, 128, 128);
-        const shTex = new THREE.CanvasTexture(shCanvas);
-        heroShadow = new THREE.Mesh(
-          new THREE.PlaneGeometry(4.2, 1.5),
-          new THREE.MeshBasicMaterial({ map: shTex, transparent: true, opacity: 0.45, depthWrite: false })
-        );
+        shCtx.fillRect(0, 0, 96, 96);
+        shTex = new THREE.CanvasTexture(shCanvas);
+        shGeom = new THREE.PlaneGeometry(4.2, 1.5);
+        shMat = new THREE.MeshBasicMaterial({ map: shTex, transparent: true, opacity: 0.45, depthWrite: false });
+        heroShadow = new THREE.Mesh(shGeom, shMat);
         heroShadow.position.set(0, -1.85, -1.2);
       }
     } catch (_) {}
@@ -2080,121 +1828,521 @@
 
     const homeSection = document.getElementById('home');
     const mobileAnchorEl = document.getElementById('heroMobileSculptureAnchor');
-    let pointerNx = 0;
-    let pointerNy = 0;
-    let smoothNx = 0;
-    let smoothNy = 0;
-    let rafId = null;
-    let wasHeroVisible = true;
-    const clock = new THREE.Clock();
 
-    function updateSceneLayout(elapsed) {
-      const w = window.innerWidth;
-      const h = Math.max(window.innerHeight, 1);
-      const isNarrow = w < 768;
+    // Cached document-space layout metrics so requestAnimationFrame performs zero getBoundingClientRect() calls
+    const layoutCache = {
+      homeBottomDocY: metrics.h,
+      anchorCenterDocX: metrics.w * 0.5,
+      anchorCenterDocY: metrics.h * 0.48,
+      anchorWidth: Math.min(metrics.w * 0.78, 300),
+      anchorHeight: 180
+    };
 
-      smoothNx += (pointerNx - smoothNx) * 0.06;
-      smoothNy += (pointerNy - smoothNy) * 0.06;
-
-      // Hero sculpture visibility & clean exit before Services enters view
-      let heroVis = 0;
+    function recomputeLayoutCache() {
+      const sy = window.scrollY || 0;
       if (homeSection) {
         const hRect = homeSection.getBoundingClientRect();
-        heroVis = THREE.MathUtils.clamp((hRect.bottom - h * 0.36) / Math.max(h * 0.42, 1), 0, 1);
+        layoutCache.homeBottomDocY = hRect.bottom + sy;
+      } else {
+        layoutCache.homeBottomDocY = metrics.h;
+      }
+      if (mobileAnchorEl && metrics.isCompact) {
+        const aRect = mobileAnchorEl.getBoundingClientRect();
+        if (aRect.height > 0 && aRect.width > 0) {
+          layoutCache.anchorCenterDocX = aRect.left + aRect.width * 0.5;
+          layoutCache.anchorCenterDocY = aRect.top + sy + aRect.height * 0.5;
+          layoutCache.anchorWidth = aRect.width;
+          layoutCache.anchorHeight = aRect.height;
+        }
+      }
+    }
+
+    recomputeLayoutCache();
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+      document.fonts.ready.then(recomputeLayoutCache);
+    }
+
+    const pointer = {
+      active: false,
+      nx: 0,
+      ny: 0,
+      smoothNx: 0,
+      smoothNy: 0,
+      waterUvX: 0.5,
+      waterUvY: 0.5,
+      prevWaterUvX: 0.5,
+      prevWaterUvY: 0.5
+    };
+
+    // Multi-touch + interactive tap/click ripple queue (zero automatic/idle droplets)
+    const activeTouches = new Map();
+    const impulseQueue = [];
+
+    const clock = new THREE.Clock();
+    const SIM_FIXED_DT = 1 / 120;
+    let maxSimSubsteps = metrics.isLowEnd ? 1 : 2;
+    let simAcc = 0;
+    let simEnergyTimer = 0;
+    let rafId = null;
+    let contextLost = false;
+    let resizeDebounceTimer = null;
+
+    // Runtime adaptive FPS governor
+    let slowFrameCount = 0;
+    let qualityDegraded = metrics.isLowEnd;
+
+    function clientToWaterUv(clientX, clientY) {
+      const u = THREE.MathUtils.clamp(clientX / Math.max(metrics.w, 1), 0, 1);
+      const v = THREE.MathUtils.clamp(1 - clientY / Math.max(metrics.h, 1), 0, 1);
+      return { u, v };
+    }
+
+    function enqueueImpulse(ax, ay, bx, by, wake, speed, splash) {
+      if (prefersReduced || contextLost || !waterSim) return;
+      if (impulseQueue.length >= 6) {
+        impulseQueue.shift();
+      }
+      impulseQueue.push({ ax, ay, bx, by, wake, speed, splash });
+      simEnergyTimer = 4.2;
+    }
+
+    function updateSculpture(elapsed, dt) {
+      const w = metrics.w;
+      const h = metrics.h;
+      const isNarrow = metrics.isCompact;
+      const sy = window.scrollY || 0;
+
+      // Frame-rate independent exponential cursor smoothing
+      const damp = 1 - Math.exp(-3.8 * dt);
+      pointer.smoothNx += (pointer.nx - pointer.smoothNx) * damp;
+      pointer.smoothNy += (pointer.ny - pointer.smoothNy) * damp;
+
+      const heroBottomViewport = layoutCache.homeBottomDocY - sy;
+      const heroVis = THREE.MathUtils.clamp((heroBottomViewport - h * 0.36) / Math.max(h * 0.42, 1), 0, 1);
+
+      if (heroVis <= 0.01) {
+        heroGroup.visible = false;
+        return false;
       }
 
-      if (heroVis > 0.01) {
-        wasHeroVisible = true;
-        heroGroup.visible = true;
-        heroTimeUniform.value = elapsed;
+      heroGroup.visible = true;
+      heroTimeUniform.value = elapsed;
 
-        if (isNarrow && mobileAnchorEl) {
-          const anchorRect = mobileAnchorEl.getBoundingClientRect();
-          const targetZ = -2.25;
-          const dist = camera.position.z - targetZ;
-          const halfWorldH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * dist;
-          const halfWorldW = halfWorldH * (w / h);
-          const anchorCenterY = anchorRect.top + anchorRect.height * 0.5;
-          const ndcAnchorY = 1 - (anchorCenterY / h) * 2;
-          const targetWorldY = ndcAnchorY * halfWorldH;
+      if (isNarrow && mobileAnchorEl) {
+        const targetZ = -2.65;
+        const dist = camera.position.z - targetZ;
+        const halfWorldH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * dist;
+        const worldPerPx = (2 * halfWorldH) / h;
 
-          // Fit width cleanly across 320px–430px viewports with rich presence and side breathing room
-          const maxFitScale = Math.min(0.84, (halfWorldW * 0.88) / 2.15);
-          const hScale = maxFitScale * (0.45 + 0.55 * heroVis);
-          heroGroup.scale.setScalar(hScale);
-          heroGroup.position.x = smoothNx * 0.14;
-          heroGroup.position.y = targetWorldY - smoothNy * 0.10;
-          heroGroup.position.z = targetZ;
+        const anchorWorldW = layoutCache.anchorWidth * worldPerPx;
+        const anchorWorldH = layoutCache.anchorHeight * worldPerPx;
+        const ndcAnchorX = (layoutCache.anchorCenterDocX / Math.max(w, 1)) * 2 - 1;
+        const targetWorldX = ndcAnchorX * halfWorldH * (w / h);
+        const anchorCenterViewportY = layoutCache.anchorCenterDocY - sy;
+        const ndcAnchorY = 1 - (anchorCenterViewportY / h) * 2;
+        const targetWorldY = ndcAnchorY * halfWorldH;
 
-          // Subtle mobile accent boost so blue/cyan/purple studio reflections read vividly on small screens
-          violetLight.intensity = heroDarkUniform.value > 0.5 ? 2.35 : 1.75;
-          cyanLight.intensity = heroDarkUniform.value > 0.5 ? 2.60 : 1.70;
-          electricLight.intensity = heroDarkUniform.value > 0.5 ? 2.75 : 1.90;
-        } else {
-          const hScale = (isNarrow ? 0.78 : 1.56) * (0.35 + 0.65 * heroVis);
-          heroGroup.scale.setScalar(hScale);
-          heroGroup.position.x = smoothNx * (isNarrow ? 0.18 : 0.40);
-          heroGroup.position.y = 0.04 - smoothNy * 0.28 + (1 - heroVis) * 2.4;
-          heroGroup.position.z = isNarrow ? -2.2 : -1.45;
-          violetLight.intensity = heroDarkUniform.value > 0.5 ? 1.80 : 1.55;
-          cyanLight.intensity = heroDarkUniform.value > 0.5 ? 2.25 : 1.55;
-          electricLight.intensity = heroDarkUniform.value > 0.5 ? 2.40 : 1.75;
+        // Reduce mobile 3D constellation ~35-42% relative to prior 0.84 scale & bound inside container with zero edge overflow
+        const fitByWidth = (anchorWorldW * 0.84) / 5.4;
+        const fitByHeight = (anchorWorldH * 0.86) / 3.9;
+        const maxMobileScale = w < 360 ? 0.48 : 0.54;
+        const boundedScale = THREE.MathUtils.clamp(Math.min(fitByWidth, fitByHeight), 0.36, maxMobileScale);
+        const hScale = boundedScale * (0.45 + 0.55 * heroVis);
+
+        heroGroup.scale.setScalar(hScale);
+        heroGroup.position.x = targetWorldX + pointer.smoothNx * 0.05;
+        heroGroup.position.y = targetWorldY - pointer.smoothNy * 0.05;
+        heroGroup.position.z = targetZ;
+
+        violetLight.intensity = heroDarkUniform.value > 0.5 ? 2.35 : 1.75;
+        cyanLight.intensity = heroDarkUniform.value > 0.5 ? 2.60 : 1.70;
+        electricLight.intensity = heroDarkUniform.value > 0.5 ? 2.75 : 1.90;
+      } else {
+        const hScale = (isNarrow ? 0.54 : 1.56) * (0.35 + 0.65 * heroVis);
+        heroGroup.scale.setScalar(hScale);
+        heroGroup.position.x = pointer.smoothNx * (isNarrow ? 0.12 : 0.40);
+        heroGroup.position.y = 0.04 - pointer.smoothNy * 0.28 + (1 - heroVis) * 2.4;
+        heroGroup.position.z = isNarrow ? -2.65 : -1.45;
+
+        violetLight.intensity = heroDarkUniform.value > 0.5 ? 1.80 : 1.55;
+        cyanLight.intensity = heroDarkUniform.value > 0.5 ? 2.25 : 1.55;
+        electricLight.intensity = heroDarkUniform.value > 0.5 ? 2.40 : 1.75;
+      }
+
+      heroGroup.rotation.y = elapsed * 0.22 + pointer.smoothNx * (isNarrow ? 0.18 : 0.35);
+      heroGroup.rotation.x = Math.sin(elapsed * 0.35) * 0.14 - pointer.smoothNy * (isNarrow ? 0.14 : 0.26);
+      heroCrystal.rotation.x = elapsed * 0.4;
+      heroCrystal.rotation.y = elapsed * 0.3;
+      orbViolet.position.y = 1.25 + Math.sin(elapsed * 1.1) * 0.18;
+      orbCoral.position.y = 1.35 + Math.cos(elapsed * 0.95) * 0.16;
+      return true;
+    }
+
+    function stepWaterSimulation(dt, elapsed) {
+      if (!waterSim || prefersReduced) return false;
+
+      waterSim.waterMesh.visible = true;
+      const aspect = metrics.w / Math.max(metrics.h, 1);
+      const simU = waterSim.simMaterial.uniforms;
+
+      // Desktop mouse/pen continuous wake when moving across the canvas
+      if (pointer.active) {
+        const targetWaterU = pointer.nx * 0.5 + 0.5;
+        const targetWaterV = -pointer.ny * 0.5 + 0.5;
+        const waterDamp = 1 - Math.exp(-60 * dt);
+        pointer.prevWaterUvX = pointer.waterUvX;
+        pointer.prevWaterUvY = pointer.waterUvY;
+        pointer.waterUvX += (targetWaterU - pointer.waterUvX) * waterDamp;
+        pointer.waterUvY += (targetWaterV - pointer.waterUvY) * waterDamp;
+
+        const moveUvDist = Math.hypot(
+          (pointer.waterUvX - pointer.prevWaterUvX) * aspect,
+          pointer.waterUvY - pointer.prevWaterUvY
+        );
+
+        if (moveUvDist > 0.00045) {
+          const brushStrength = THREE.MathUtils.clamp(moveUvDist * 24.0, 0.20, 0.78);
+          const uvSpeed = THREE.MathUtils.clamp(moveUvDist / Math.max(dt, 0.001), 0, 2.6);
+          enqueueImpulse(
+            pointer.prevWaterUvX,
+            pointer.prevWaterUvY,
+            pointer.waterUvX,
+            pointer.waterUvY,
+            brushStrength,
+            uvSpeed,
+            0
+          );
         }
+      }
 
-        heroGroup.rotation.y = elapsed * 0.22 + smoothNx * (isNarrow ? 0.22 : 0.35);
-        heroGroup.rotation.x = Math.sin(elapsed * 0.35) * 0.14 - smoothNy * (isNarrow ? 0.16 : 0.26);
-        heroCrystal.rotation.x = elapsed * 0.4;
-        heroCrystal.rotation.y = elapsed * 0.3;
-        orbViolet.position.y = 1.25 + Math.sin(elapsed * 1.1) * 0.18;
-        orbCoral.position.y = 1.35 + Math.cos(elapsed * 0.95) * 0.16;
+      // Inject all interactive touch/mouse impulses queued this frame (supports multi-touch)
+      let hadImpulse = false;
+      while (impulseQueue.length > 0) {
+        const imp = impulseQueue.shift();
+        simU.uBrushA.value.set(imp.ax, imp.ay);
+        simU.uBrushB.value.set(imp.bx, imp.by);
+        simU.uBrushParams.value.set(imp.wake, imp.speed, imp.splash, elapsed);
+        renderer.setRenderTarget(waterSim.writeTarget);
+        renderer.render(waterSim.simScene, waterSim.simCamera);
+        waterSim.swap();
+        hadImpulse = true;
+      }
+
+      // Fixed-timestep FBO wave propagation ONLY while active ripples are decaying (sleeps completely when calm)
+      if (simEnergyTimer > 0) {
+        simEnergyTimer = Math.max(0, simEnergyTimer - dt);
+        simAcc = Math.min(simAcc + dt, SIM_FIXED_DT * maxSimSubsteps);
+
+        let steps = hadImpulse ? 1 : 0;
+        if (hadImpulse && simAcc >= SIM_FIXED_DT) {
+          simAcc -= SIM_FIXED_DT;
+        }
+        while (simAcc >= SIM_FIXED_DT && steps < maxSimSubsteps) {
+          simU.uBrushParams.value.set(0, 0, 0, elapsed);
+          renderer.setRenderTarget(waterSim.writeTarget);
+          renderer.render(waterSim.simScene, waterSim.simCamera);
+          waterSim.swap();
+          simAcc -= SIM_FIXED_DT;
+          steps++;
+        }
+      } else {
+        simAcc = 0;
+      }
+
+      const rendU = waterSim.renderMaterial.uniforms;
+      rendU.uTime.value = elapsed;
+      rendU.uAspect.value = aspect;
+      rendU.uScrollOffset.value.set(0, ((window.scrollY || 0) / Math.max(metrics.h, 1)) * 0.45);
+      return true;
+    }
+
+    function renderUnifiedFrame(dt, elapsed) {
+      if (contextLost) return;
+
+      const waterActive = stepWaterSimulation(dt, elapsed);
+      const sculptureActive = updateSculpture(elapsed, dt);
+
+      renderer.setRenderTarget(null);
+      renderer.clear();
+
+      if (waterActive) {
+        renderer.render(waterScene, waterCamera);
+      }
+      if (sculptureActive) {
+        if (waterActive) renderer.clearDepth();
         renderer.render(scene, camera);
-      } else if (wasHeroVisible) {
-        wasHeroVisible = false;
-        heroGroup.visible = false;
-        renderer.clear();
       }
     }
 
     function renderLoop() {
+      if (contextLost || prefersReduced || document.visibilityState === 'hidden') {
+        rafId = null;
+        return;
+      }
+
       rafId = requestAnimationFrame(renderLoop);
-      if (document.hidden) return;
-      const elapsed = prefersReduced ? 0.6 : clock.getElapsedTime();
-      updateSceneLayout(elapsed);
+      const rawDt = clock.getDelta();
+      const dt = Math.min(rawDt || 0.016, 0.05);
+      const elapsed = clock.elapsedTime;
+
+      // Adaptive performance governor: step down DPR & optional clearcoat/substeps if sustained FPS drops
+      if (!qualityDegraded && rawDt > 0) {
+        if (rawDt > 0.025) {
+          slowFrameCount++;
+          if (slowFrameCount >= 45) {
+            qualityDegraded = true;
+            maxSimSubsteps = 1;
+            matHeroCrystal.clearcoat = 0.0;
+            if (metrics.pixelRatio > 1.0) {
+              metrics.pixelRatio = 1.0;
+              renderer.setPixelRatio(1.0);
+              renderer.setSize(metrics.w, metrics.h, false);
+            }
+          }
+        } else if (slowFrameCount > 0) {
+          slowFrameCount--;
+        }
+      }
+
+      renderUnifiedFrame(dt, elapsed);
     }
 
-    function handleResize() {
-      const w = window.innerWidth;
+    function applyResize(w, h) {
+      const next = getDeviceProfile(w, h);
+      const nextDpr = qualityDegraded ? 1.0 : next.pixelRatio;
+      const sizeUnchanged =
+        next.w === metrics.w &&
+        next.h === metrics.h &&
+        nextDpr === metrics.pixelRatio;
+
+      metrics = next;
+      metrics.pixelRatio = nextDpr;
+
+      if (!sizeUnchanged) {
+        camera.aspect = metrics.w / Math.max(metrics.h, 1);
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(metrics.pixelRatio);
+        renderer.setSize(metrics.w, metrics.h, false);
+
+        if (waterSim) {
+          const aspect = metrics.w / Math.max(metrics.h, 1);
+          waterSim.simMaterial.uniforms.uAspect.value = aspect;
+          waterSim.renderMaterial.uniforms.uAspect.value = aspect;
+        }
+      }
+
+      recomputeLayoutCache();
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+      document.fonts.ready.then(recomputeLayoutCache);
+    }
+      if (prefersReduced) {
+        renderUnifiedFrame(0.016, 0.6);
+      }
+    }
+
+    function scheduleResize() {
+      const w = Math.max(window.innerWidth, 1);
       const h = Math.max(window.innerHeight, 1);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 768 ? 1.25 : 1.75));
-      renderer.setSize(w, h, false);
+
+      // Ignore minor mobile URL-bar height churn during scroll until scroll/resize settles
+      if (w === metrics.w && Math.abs(h - metrics.h) <= 130) {
+        clearTimeout(resizeDebounceTimer);
+        resizeDebounceTimer = setTimeout(() => {
+          applyResize(window.innerWidth, window.innerHeight);
+        }, 160);
+        return;
+      }
+
+      clearTimeout(resizeDebounceTimer);
+      applyResize(w, h);
     }
 
-    window.addEventListener(
-      'pointermove',
-      (event) => {
-        if (prefersReduced) return;
-        pointerNx = (event.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
-        pointerNy = (event.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
-      },
-      { passive: true }
-    );
+    function updateMousePointerFromClient(clientX, clientY) {
+      const nx = (clientX / Math.max(metrics.w, 1)) * 2 - 1;
+      const ny = (clientY / Math.max(metrics.h, 1)) * 2 - 1;
+      pointer.nx = nx;
+      pointer.ny = ny;
 
-    window.addEventListener('resize', handleResize);
+      if (!pointer.active) {
+        pointer.active = true;
+        const { u, v } = clientToWaterUv(clientX, clientY);
+        pointer.waterUvX = u;
+        pointer.waterUvY = v;
+        pointer.prevWaterUvX = u;
+        pointer.prevWaterUvY = v;
+      }
+    }
+
+    function onPointerMove(event) {
+      if (prefersReduced || event.pointerType === 'touch') return;
+      updateMousePointerFromClient(event.clientX, event.clientY);
+    }
+
+    function onPointerDown(event) {
+      if (prefersReduced || event.pointerType === 'touch') return;
+      updateMousePointerFromClient(event.clientX, event.clientY);
+      const { u, v } = clientToWaterUv(event.clientX, event.clientY);
+      enqueueImpulse(u, v, u, v, 0, 0, 0.92);
+    }
+
+    function onTouchStart(event) {
+      if (prefersReduced) return;
+      const changed = event.changedTouches;
+      if (!changed || !changed.length) return;
+      for (let i = 0; i < changed.length; i++) {
+        const touch = changed[i];
+        const { u, v } = clientToWaterUv(touch.clientX, touch.clientY);
+        activeTouches.set(touch.identifier, { u, v });
+        enqueueImpulse(u, v, u, v, 0, 0, 0.94);
+        if (i === 0) {
+          pointer.nx = (touch.clientX / Math.max(metrics.w, 1)) * 2 - 1;
+          pointer.ny = (touch.clientY / Math.max(metrics.h, 1)) * 2 - 1;
+        }
+      }
+    }
+
+    function onTouchMove(event) {
+      if (prefersReduced) return;
+      const changed = event.changedTouches;
+      if (!changed || !changed.length) return;
+      const aspect = metrics.w / Math.max(metrics.h, 1);
+      for (let i = 0; i < changed.length; i++) {
+        const touch = changed[i];
+        const { u, v } = clientToWaterUv(touch.clientX, touch.clientY);
+        const prev = activeTouches.get(touch.identifier);
+        if (prev) {
+          const dist = Math.hypot((u - prev.u) * aspect, v - prev.v);
+          if (dist > 0.0005) {
+            const wake = THREE.MathUtils.clamp(dist * 24.0, 0.20, 0.72);
+            const speed = THREE.MathUtils.clamp(dist / 0.016, 0, 2.5);
+            enqueueImpulse(prev.u, prev.v, u, v, wake, speed, 0);
+            prev.u = u;
+            prev.v = v;
+          }
+        } else {
+          activeTouches.set(touch.identifier, { u, v });
+        }
+        if (i === 0) {
+          pointer.nx = (touch.clientX / Math.max(metrics.w, 1)) * 2 - 1;
+          pointer.ny = (touch.clientY / Math.max(metrics.h, 1)) * 2 - 1;
+        }
+      }
+    }
+
+    function onTouchEnd(event) {
+      const changed = event.changedTouches;
+      if (changed) {
+        for (let i = 0; i < changed.length; i++) {
+          activeTouches.delete(changed[i].identifier);
+        }
+      }
+      if (!event.touches || event.touches.length === 0) {
+        pointer.active = false;
+        pointer.nx = 0;
+        pointer.ny = 0;
+      }
+    }
+
+    function onPointerEnd() {
+      pointer.active = false;
+    }
+
+    function onScroll() {
+      if (prefersReduced) {
+        renderUnifiedFrame(0.016, 0.6);
+      }
+    }
+
+    if ('PointerEvent' in window) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    } else {
+      window.addEventListener('mousemove', onPointerMove, { passive: true });
+      window.addEventListener('mousedown', onPointerDown, { passive: true });
+    }
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('mouseleave', onPointerEnd, { passive: true });
+    window.addEventListener('blur', onPointerEnd, { passive: true });
+    window.addEventListener('resize', scheduleResize, { passive: true });
+    window.addEventListener('load', recomputeLayoutCache, { passive: true });
+
+    canvas.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault();
+      contextLost = true;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      enableFallback();
+    });
+
+    canvas.addEventListener('webglcontextrestored', () => {
+      contextLost = false;
+      if (backdrop && !prefersReduced) backdrop.classList.remove('water-fallback-active');
+      if (waterSim) waterSim.simMaterial.uniforms.uReset.value = 1.0;
+      if (!prefersReduced && rafId === null) {
+        clock.getDelta();
+        renderLoop();
+      } else if (prefersReduced) {
+        renderUnifiedFrame(0.016, 0.6);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else if (!prefersReduced && !contextLost && rafId === null) {
+        clock.getDelta();
+        renderLoop();
+      }
+    });
+
+    function disposeAll() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (waterSim) waterSim.dispose();
+      knotGeom.dispose();
+      crystalGeom.dispose();
+      orbVioletGeom.dispose();
+      orbCoralGeom.dispose();
+      orbIceGeom.dispose();
+      matHeroGradient.dispose();
+      matHeroCrystal.dispose();
+      matViolet.dispose();
+      matCoral.dispose();
+      matMint.dispose();
+      if (shGeom) shGeom.dispose();
+      if (shMat) shMat.dispose();
+      if (shTex) shTex.dispose();
+      if (lightEnvTex) lightEnvTex.dispose();
+      if (darkEnvTex) darkEnvTex.dispose();
+      renderer.dispose();
+    }
+
+    window.addEventListener('pagehide', disposeAll, { once: true });
+
     if (!prefersReduced) {
+      clock.getDelta();
       renderLoop();
     } else {
-      updateSceneLayout(0.6);
-      renderer.render(scene, camera);
-      window.addEventListener('scroll', () => {
-        updateSceneLayout(0.6);
-        renderer.render(scene, camera);
-      }, { passive: true });
+      if (waterSim) waterSim.waterMesh.visible = false;
+      renderUnifiedFrame(0.016, 0.6);
     }
 
     return {
       setTheme: (isDark) => {
+        if (waterSim) {
+          waterSim.renderMaterial.uniforms.uIsDark.value = isDark ? 1.0 : 0.0;
+        }
         heroDarkUniform.value = isDark ? 1.0 : 0.0;
         if (lightEnvTex && darkEnvTex) {
           scene.environment = isDark ? darkEnvTex : lightEnvTex;
@@ -2203,7 +2351,6 @@
           renderer.toneMappingExposure = isDark ? 1.04 : 0.96;
         }
 
-        // Direct & studio lighting tailored for deep midnight contrast in dark mode; unchanged in light mode
         ambientLight.intensity = isDark ? 0.16 : 0.42;
         hemiLight.color.setHex(isDark ? 0x38bdf8 : 0xbdebff);
         hemiLight.groundColor.setHex(isDark ? 0x05102b : 0x1e3a8a);
@@ -2216,48 +2363,66 @@
         electricLight.intensity = isDark ? 2.40 : 1.75;
         violetLight.color.setHex(isDark ? 0x5844f2 : 0x7057e8);
         violetLight.intensity = isDark ? 1.80 : 1.55;
-        coralLight.color.setHex(isDark ? 0x0ea5e9 : 0xff8066);
-        coralLight.intensity = isDark ? 1.45 : 1.15;
+        if (coralLight) {
+          coralLight.color.setHex(isDark ? 0x0ea5e9 : 0xff8066);
+          coralLight.intensity = isDark ? 1.45 : 1.15;
+        }
 
-        // Torus-knot glass finish
         matHeroGradient.roughness = isDark ? 0.045 : 0.12;
         matHeroGradient.metalness = isDark ? 0.14 : 0.16;
         matHeroGradient.clearcoatRoughness = isDark ? 0.025 : 0.05;
         matHeroGradient.opacity = isDark ? 0.88 : 0.86;
         matHeroGradient.envMapIntensity = isDark ? 1.85 : 1.18;
 
-        // Faceted crystal icosahedron
         matHeroCrystal.color.setHex(isDark ? 0x058ae8 : 0x08c8f2);
         matHeroCrystal.emissive.setHex(isDark ? 0x032259 : 0x064e8a);
-        matHeroCrystal.emissiveIntensity = isDark ? 0.22 : 0.22;
+        matHeroCrystal.emissiveIntensity = 0.22;
         matHeroCrystal.roughness = isDark ? 0.05 : 0.12;
         matHeroCrystal.metalness = isDark ? 0.22 : 0.14;
         matHeroCrystal.opacity = isDark ? 0.76 : 0.76;
         matHeroCrystal.envMapIntensity = isDark ? 1.78 : 1.15;
 
-        // Accent glass spheres: jewel violet-blue, electric blue & liquid cyan in dark mode; pastel originals in light mode
         matViolet.color.setHex(isDark ? 0x453ce0 : 0x7057e8);
         matViolet.emissive.setHex(isDark ? 0x171263 : 0x000000);
         matViolet.emissiveIntensity = isDark ? 0.22 : 0;
-        matViolet.roughness = isDark ? 0.055 : 0.14;
-        matViolet.envMapIntensity = isDark ? 1.72 : 1.25;
+        matViolet.roughness = isDark ? 0.06 : 0.10;
+        matViolet.envMapIntensity = isDark ? 1.72 : 1.35;
 
         matCoral.color.setHex(isDark ? 0x0f5ce8 : 0xff8066);
         matCoral.emissive.setHex(isDark ? 0x042166 : 0x000000);
         matCoral.emissiveIntensity = isDark ? 0.24 : 0;
-        matCoral.roughness = isDark ? 0.05 : 0.2;
-        matCoral.envMapIntensity = isDark ? 1.75 : 1.15;
+        matCoral.roughness = isDark ? 0.06 : 0.14;
+        matCoral.envMapIntensity = isDark ? 1.75 : 1.25;
 
         matMint.color.setHex(isDark ? 0x05aad8 : 0xa5f3e8);
         matMint.emissive.setHex(isDark ? 0x02355c : 0x000000);
         matMint.emissiveIntensity = isDark ? 0.22 : 0;
-        matMint.roughness = isDark ? 0.05 : 0.12;
+        matMint.roughness = isDark ? 0.06 : 0.09;
         matMint.opacity = isDark ? 0.86 : 0.88;
-        matMint.envMapIntensity = isDark ? 1.75 : 1.3;
+        matMint.envMapIntensity = isDark ? 1.75 : 1.38;
 
-        matIce.opacity = isDark ? 0.76 : 0.86;
         if (heroShadow && heroShadow.material) {
           heroShadow.material.opacity = isDark ? 0.42 : 0.48;
+        }
+        if (prefersReduced) {
+          renderUnifiedFrame(0.016, 0.6);
+        }
+      },
+      setReducedMotion: (reduced) => {
+        if (waterSim) waterSim.waterMesh.visible = !reduced;
+        if (reduced) {
+          enableFallback();
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          renderUnifiedFrame(0.016, 0.6);
+        } else {
+          if (backdrop && waterSim) backdrop.classList.remove('water-fallback-active');
+          if (!contextLost && rafId === null) {
+            clock.getDelta();
+            renderLoop();
+          }
         }
       }
     };
@@ -2278,15 +2443,18 @@
   initProcessJourney();
   initLiquidGlassReflections();
   initHeroScrollFallback();
-  const sculptureApi = initSculptureStage();
   initSpatialServicesExplorer();
-  const updateWaterTheme = initWaterCursor();
+  const stageApi = initWebora3DStage();
+  if (motionQuery && typeof motionQuery.addEventListener === 'function') {
+    motionQuery.addEventListener('change', (event) => {
+      if (stageApi && typeof stageApi.setReducedMotion === 'function') {
+        stageApi.setReducedMotion(event.matches);
+      }
+    });
+  }
   initThemeController((isDark) => {
-    if (typeof updateWaterTheme === 'function') {
-      updateWaterTheme(isDark);
-    }
-    if (sculptureApi && typeof sculptureApi.setTheme === 'function') {
-      sculptureApi.setTheme(isDark);
+    if (stageApi && typeof stageApi.setTheme === 'function') {
+      stageApi.setTheme(isDark);
     }
   });
 })();
