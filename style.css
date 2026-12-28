@@ -389,8 +389,8 @@ h3 {
   position: relative;
   isolation: isolate;
   background: var(--glass-bg);
-  backdrop-filter: blur(14px) saturate(130%);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--glass-shadow);
 }
 
@@ -459,8 +459,8 @@ dialog.glass-panel {
   background-color: rgb(var(--rgb-surface-container-lowest) / 0.72);
   background-image: var(--glass-sub-bg);
   border-color: light-dark(rgba(19, 102, 229, 0.24), rgba(56, 189, 248, 0.24));
-  backdrop-filter: blur(10px) saturate(125%);
-  -webkit-backdrop-filter: blur(10px) saturate(125%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   font-size: max(1rem, 1em);
 }
 
@@ -524,10 +524,8 @@ dialog.glass-panel {
   transform-origin: 50% 80%;
 }
 
-.kinetic-3d.is-kinetic-animating,
-.kinetic-3d.is-kinetic-animating .kinetic-word,
-.kinetic-3d.is-kinetic-animating .kinetic-char {
-  transform-style: preserve-3d;
+.kinetic-3d.is-kinetic-hero {
+  animation: none;
 }
 
 .webora-blue-accent.kinetic-char,
@@ -552,7 +550,7 @@ dialog.glass-panel {
   text-decoration: none;
 }
 
-#home h1 > span {
+#home h1>span {
   overflow: visible;
 }
 
@@ -624,6 +622,19 @@ dialog.glass-panel {
   .reveal-item.is-visible {
     animation: weboraUnifiedReveal 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
     animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  .why-reveal-item.will-animate-why {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    transition:
+      opacity 460ms cubic-bezier(0.16, 1, 0.3, 1) var(--why-delay, 0ms),
+      transform 460ms cubic-bezier(0.16, 1, 0.3, 1) var(--why-delay, 0ms);
+  }
+
+  .why-reveal-item.will-animate-why.is-why-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
@@ -802,8 +813,8 @@ dialog.glass-panel {
 .editorial-band {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(235, 245, 255, 0.50) 100%);
   border-color: rgba(22, 119, 242, 0.14);
-  backdrop-filter: blur(10px) saturate(118%);
-  -webkit-backdrop-filter: blur(10px) saturate(118%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 @container style(--color-scheme: dark) {
@@ -947,9 +958,15 @@ dialog.glass-panel {
   background: transparent;
   box-shadow: 0 14px 36px rgba(15, 34, 72, 0.08);
   transform: rotateX(var(--pt-rx, 0deg)) rotateY(var(--pt-ry, 0deg));
-  transform-style: preserve-3d;
   transition:
     transform 360ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-tilt-stage][data-tilt-active="true"] .project-frame {
+  transition:
+    transform 75ms linear,
     border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 360ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1076,7 +1093,8 @@ dialog::backdrop {
 }
 
 .whatsapp-float-btn:hover {
-  transform: translateY(-2px) scale(1.06);
+  animation: none;
+  transform: translate3d(0, -2px, 0) scale(1.06);
   filter: brightness(1.04);
   box-shadow:
     0 14px 32px rgba(37, 211, 102, 0.50),
@@ -1085,6 +1103,7 @@ dialog::backdrop {
 }
 
 .whatsapp-float-btn:active {
+  animation: none;
   transform: scale(0.96);
 }
 
@@ -1119,12 +1138,18 @@ dialog::backdrop {
 
   0%,
   100% {
-    margin-bottom: 0px;
+    transform: translate3d(0, 0, 0);
   }
 
   50% {
-    margin-bottom: 4px;
+    transform: translate3d(0, -4px, 0);
   }
+}
+
+html[data-tab-hidden="true"] *,
+html[data-tab-hidden="true"] *::before,
+html[data-tab-hidden="true"] *::after {
+  animation-play-state: paused !important;
 }
 
 @media (max-width: 1023px),

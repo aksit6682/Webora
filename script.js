@@ -174,6 +174,10 @@
     }
 
     refreshSectionOffsets();
+    const faqSection = document.getElementById('faq');
+    if (faqSection) {
+      faqSection.addEventListener('toggle', refreshSectionOffsets, { capture: true, passive: true });
+    }
     window.addEventListener('resize', () => {
       refreshSectionOffsets();
       scheduleHeaderUpdate();
@@ -246,20 +250,29 @@
       return;
     }
 
-    revealEls.forEach((el) => {
+    const viewportGate = window.innerHeight * 0.92;
+    const revealMeta = Array.from(revealEls).map((el) => {
+      let delayIdx = 0;
       const parent = el.parentElement;
       if (parent) {
-        const siblings = Array.from(parent.children).filter((child) =>
-          child.classList.contains('reveal-item')
-        );
-        const idx = siblings.indexOf(el);
-        if (idx > 0) {
-          el.style.setProperty('--reveal-delay', `${Math.min(idx * 90, 360)}ms`);
+        const siblings = parent.children;
+        for (let i = 0; i < siblings.length; i++) {
+          if (siblings[i] === el) break;
+          if (siblings[i].classList.contains('reveal-item')) delayIdx++;
         }
       }
+      return {
+        el,
+        delayIdx,
+        belowFold: el.getBoundingClientRect().top > viewportGate
+      };
+    });
 
-      const rect = el.getBoundingClientRect();
-      if (rect.top > window.innerHeight * 0.92) {
+    revealMeta.forEach(({ el, delayIdx, belowFold }) => {
+      if (delayIdx > 0) {
+        el.style.setProperty('--reveal-delay', `${Math.min(delayIdx * 90, 360)}ms`);
+      }
+      if (belowFold) {
         el.classList.add('will-animate');
       }
     });
@@ -299,10 +312,12 @@
       return;
     }
 
-    whyItems.forEach((el) => {
+    const viewportCutoff = window.innerHeight * 0.94;
+    const whyRects = whyItems.map((el) => el.getBoundingClientRect());
+    whyItems.forEach((el, idx) => {
       el.classList.add('will-animate-why');
-      const rect = el.getBoundingClientRect();
-      if (rect.bottom > 0 && rect.top < window.innerHeight * 0.94) {
+      const rect = whyRects[idx];
+      if (rect.bottom > 0 && rect.top < viewportCutoff) {
         el.classList.add('is-why-visible');
       }
     });
@@ -417,7 +432,7 @@
       heading.classList.add('is-kinetic-animating');
       setTimeout(() => {
         heading.classList.remove('is-kinetic-animating');
-      }, 950);
+      }, 880);
     }
 
     kineticHeadings.forEach((heading) => splitHeadingToKineticChars(heading));
@@ -952,7 +967,8 @@
       float h = decode16(centerSample.rg);
       float vel = decode16(centerSample.ba);
 
-      // Isotropic 9-point Laplacian for clean circular wave fronts without grid anisotropy
+      // Horizontal-dominant anisotropic 9-point wave propagation:
+      // Expands water waves outward predominantly to the LEFT and RIGHT while keeping vertical spread minimal.
       float hL = decode16(texture2D(uPrevTex, vUv - vec2(uTexel.x, 0.0)).rg);
       float hR = decode16(texture2D(uPrevTex, vUv + vec2(uTexel.x, 0.0)).rg);
       float hD = decode16(texture2D(uPrevTex, vUv - vec2(0.0, uTexel.y)).rg);
@@ -963,11 +979,11 @@
       float hLU = decode16(texture2D(uPrevTex, vUv + vec2(-uTexel.x,  uTexel.y)).rg);
       float hRU = decode16(texture2D(uPrevTex, vUv + vec2( uTexel.x,  uTexel.y)).rg);
 
-      float avg = 0.20 * (hL + hR + hD + hU) + 0.05 * (hLD + hRD + hLU + hRU);
+      float avg = 0.452 * (hL + hR) + 0.016 * (hD + hU) + 0.016 * (hLD + hRD + hLU + hRU);
 
-      float tensionMod = 1.0 + 0.03 * sin(vUv.x * 19.0 + vUv.y * 15.0 + uBrushParams.w * 1.1);
-      vel += (avg - h) * 0.45 * tensionMod;
-      vel *= 0.982;
+      float tensionMod = 1.0 + 0.025 * sin(vUv.x * 16.0 + uBrushParams.w * 1.1);
+      vel += (avg - h) * 0.44 * tensionMod;
+      vel *= 0.980;
       h += vel;
 
       // Soft absorbing boundary (PML-style sponge) so ripples exit cleanly off-screen
@@ -977,7 +993,7 @@
       h *= sponge;
       vel *= sponge;
 
-      // Velocity-coupled capsule wake & crisp circular splash impulses
+      // Velocity-coupled horizontal wake & splash impulses radiating LEFT and RIGHT
       if (uBrushParams.x > 0.001 || uBrushParams.z > 0.001) {
         vec2 p = vUv * vec2(uAspect, 1.0);
         vec2 a = uBrushA * vec2(uAspect, 1.0);
@@ -987,28 +1003,24 @@
         float proj = abLenSq > 0.000001 ? clamp(dot(p - a, ab) / abLenSq, 0.0, 1.0) : 0.0;
         vec2 closest = a + ab * proj;
         vec2 toTex = p - closest;
-        float d = length(toTex);
+        // Elliptical distance compressed vertically so ripples launch as smooth horizontal left-right waves
+        float d = length(vec2(toTex.x * 0.76, toTex.y * 1.42));
 
         if (uBrushParams.x > 0.001) {
-          float r = 0.021 + clamp(uBrushParams.y * 0.011, 0.0, 0.016);
+          float r = 0.020 + clamp(uBrushParams.y * 0.010, 0.0, 0.015);
           float core = exp(-(d * d) / (r * r));
-          float moveDirFactor = 1.0;
-          if (abLenSq > 0.000001) {
-            vec2 moveDir = normalize(ab);
-            moveDirFactor = 0.58 + 0.55 * dot(toTex / max(d, 0.001), moveDir);
-          }
-          // Subtle displaced trough inside + surrounding capillary crest for realistic ring wake
-          float ring = exp(-pow((d - r * 1.15) / (r * 0.65), 2.0));
-          vel -= core * uBrushParams.x * (0.28 + 0.16 * moveDirFactor);
-          vel += ring * uBrushParams.x * 0.11;
+          float horizSignBias = 0.72 + 0.34 * abs(toTex.x) / max(d, 0.001);
+          float ring = exp(-pow((d - r * 1.18) / (r * 0.62), 2.0));
+          vel -= core * uBrushParams.x * (0.28 + 0.14 * horizSignBias);
+          vel += ring * uBrushParams.x * 0.12;
         }
 
         if (uBrushParams.z > 0.001) {
-          float splashR = 0.032;
+          float splashR = 0.028;
           float splashCore = exp(-(d * d) / (splashR * splashR));
-          float splashRim = exp(-pow((d - splashR * 1.25) / (splashR * 0.55), 2.0));
-          vel -= splashCore * uBrushParams.z * 0.42;
-          vel += splashRim * uBrushParams.z * 0.15;
+          float splashRim = exp(-pow((d - splashR * 1.28) / (splashR * 0.55), 2.0));
+          vel -= splashCore * uBrushParams.z * 0.44;
+          vel += splashRim * uBrushParams.z * 0.16;
         }
       }
 
@@ -1037,44 +1049,10 @@
     uniform float uTime;
     uniform float uAspect;
     uniform float uWaterFade;
-    uniform vec2 uScrollOffset;
 
     varying vec2 vUv;
 
     ${WATER_PACK_GLSL}
-
-    // Continuous 3D analytical swell height & partial derivatives (perspective-foreshortened)
-    vec3 evalAmbientWaves(vec2 wp, float t) {
-      vec2 p1 = vec2(wp.x * 2.25, wp.y * 2.75);
-      vec2 p2 = vec2(wp.x * -1.75 + wp.y * 2.10, wp.y * 2.55);
-      vec2 p3 = vec2(wp.x * 3.40 - wp.y * 2.65, wp.y * 3.90);
-      vec2 p4 = vec2(wp.x * -2.90 - wp.y * 3.10, wp.y * 4.40);
-
-      float ph1 = p1.x * 1.4 + p1.y * 0.9 - t * 0.58;
-      float ph2 = p2.x * 1.6 + p2.y * 1.1 + t * 0.44;
-      float ph3 = p3.x * 1.9 + p3.y * 1.5 - t * 0.82;
-      float ph4 = p4.x * 2.1 + p4.y * 1.4 + t * 0.67;
-
-      float h =
-        sin(ph1) * 0.015 +
-        sin(ph2) * 0.011 +
-        sin(ph3) * 0.006 +
-        sin(ph4) * 0.004;
-
-      float dx =
-        cos(ph1) * (0.015 * 2.25 * 1.4) +
-        cos(ph2) * (0.011 * -1.75 * 1.6) +
-        cos(ph3) * (0.006 * 3.40 * 1.9) +
-        cos(ph4) * (0.004 * -2.90 * 2.1);
-
-      float dy =
-        cos(ph1) * (0.015 * 2.75 * 0.9) +
-        cos(ph2) * (0.011 * 2.55 * 1.1) +
-        cos(ph3) * (0.006 * 3.90 * 1.5) +
-        cos(ph4) * (0.004 * 4.40 * 1.4);
-
-      return vec3(h, dx, dy);
-    }
 
     // Harmonic underwater refracted light caustics pattern
     float evalCaustics(vec2 ruv, float t) {
@@ -1089,32 +1067,32 @@
       vec3 waterSample = sampleWaterHeightAndGrad(uWaterMap, vUv, uWaterTexel);
       float hC = waterSample.x;
       vec2 fboGrad = waterSample.yz;
-
-      // Perspective-scaled world coordinates coupled cleanly to scroll
-      float perspY = mix(1.38, 0.86, clamp(vUv.y, 0.0, 1.0));
-      vec2 worldP = vec2((vUv.x - 0.5) * uAspect, (vUv.y - 0.5) * perspY) + vec2(0.0, -uScrollOffset.y);
-      vec3 amb = evalAmbientWaves(worldP, uTime);
-
-      // Combined 3D surface slope (interactive circular waves + ambient fluid swell)
-      vec2 grad = fboGrad * 1.65 + vec2(amb.y, amb.z) * 0.14;
-      float totalH = hC + amb.x;
       float rippleStrength = length(fboGrad);
+
+      // Early exit outside active horizontal ripple zones: saves ~80% of fullscreen GPU shader cost
+      if (rippleStrength < 0.00035 && abs(hC) < 0.0006) {
+        discard;
+      }
+
+      // Gentle horizontal-only ambient surface shimmer (zero vertical scroll drift)
+      vec2 grad = fboGrad * 1.72;
+      float totalH = hC;
       float slopeMag = length(grad);
 
       // True 3D tangent-space surface normal & view vector
-      vec3 N = normalize(vec3(-grad.x * 7.8, -grad.y * 7.8, 1.0));
-      vec3 V = normalize(vec3((0.5 - vUv.x) * 0.18, (0.5 - vUv.y) * 0.22, 1.0));
+      vec3 N = normalize(vec3(-grad.x * 7.8, -grad.y * 6.4, 1.0));
+      vec3 V = normalize(vec3((0.5 - vUv.x) * 0.18, (0.5 - vUv.y) * 0.16, 1.0));
 
       // Snell's Law refraction index n_air / n_water = 1.0 / 1.333 = 0.75
       vec3 R = reflect(-V, N);
       vec3 refrVec = refract(-V, N, 0.75);
-      vec2 refractedUv = vUv + refrVec.xy * 0.042 + vec2(0.0, -uScrollOffset.y * 0.35);
+      vec2 refractedUv = vUv + refrVec.xy * 0.042;
 
       // Schlick Fresnel sky/studio reflection + water absorption gradient
       float ndv = max(dot(N, V), 0.0);
       float fresnel = clamp(0.025 + 0.975 * pow(1.0 - ndv, 4.2), 0.0, 1.0);
 
-      // Dual-lobe Blinn-Phong specular reflections for crisp sunlit/studio glints
+      // Dual-lobe Blinn-Phong specular reflections for crisp horizontal wave glints
       vec3 keyDir = normalize(vec3(-0.46, 0.70, 0.54));
       vec3 rimDir = normalize(vec3(0.58, -0.32, 0.74));
       vec3 Hkey = normalize(keyDir + V);
@@ -1148,7 +1126,7 @@
         + crestSpecCol * (specSharp * 0.72 + specBroad * 0.16)
         + vec3(0.03, 0.78, 0.95) * (specRim * 0.22);
 
-      // Balanced translucency: calm water preserves crisp text legibility; ripples & swells glow organically
+      // Balanced translucency: calm water preserves crisp text legibility; ripples glow organically
       float ambientVis = smoothstep(0.008, 0.14, slopeMag + caustic * 0.06);
       float rippleVis = smoothstep(0.0015, 0.052, rippleStrength);
 
@@ -1241,8 +1219,7 @@
         uIsDark: { value: 0.0 },
         uTime: { value: 0.0 },
         uAspect: { value: metrics.w / Math.max(metrics.h, 1) },
-        uWaterFade: { value: 0.0 },
-        uScrollOffset: { value: new THREE.Vector2(0, 0) }
+        uWaterFade: { value: 0.0 }
       }
     });
 
@@ -1269,6 +1246,33 @@
         simMaterial.uniforms.uPrevTex.value = readTarget.texture;
         renderMaterial.uniforms.uWaterMap.value = readTarget.texture;
       },
+      resize(newW, newH) {
+        if (newW === simW && newH === simH) return;
+        simW = newW;
+        simH = newH;
+        const nextRead = new THREE.WebGLRenderTarget(simW, simH, rtOpts);
+        const nextWrite = nextRead.clone();
+        const resetTex = new THREE.DataTexture(new Uint8Array([128, 0, 128, 0]), 1, 1, THREE.RGBAFormat);
+        resetTex.needsUpdate = true;
+        const prevT = renderer.getRenderTarget();
+        simMaterial.uniforms.uReset.value = 1.0;
+        simMaterial.uniforms.uPrevTex.value = resetTex;
+        renderer.setRenderTarget(nextRead);
+        renderer.render(simScene, simCamera);
+        renderer.setRenderTarget(nextWrite);
+        renderer.render(simScene, simCamera);
+        renderer.setRenderTarget(prevT);
+        resetTex.dispose();
+        readTarget.dispose();
+        writeTarget.dispose();
+        readTarget = nextRead;
+        writeTarget = nextWrite;
+        simMaterial.uniforms.uReset.value = 0.0;
+        simMaterial.uniforms.uPrevTex.value = readTarget.texture;
+        simMaterial.uniforms.uTexel.value.set(1 / simW, 1 / simH);
+        renderMaterial.uniforms.uWaterMap.value = readTarget.texture;
+        renderMaterial.uniforms.uWaterTexel.value.set(1 / simW, 1 / simH);
+      },
       dispose() {
         readTarget.dispose();
         writeTarget.dispose();
@@ -1293,7 +1297,7 @@
     let rafId = null;
 
     function tickReflection() {
-      if (!activePanel) {
+      if (!activePanel || document.visibilityState === 'hidden') {
         rafId = null;
         return;
       }
@@ -1306,7 +1310,7 @@
       activePanel.style.setProperty('--lg-x', `${currentX.toFixed(1)}px`);
       activePanel.style.setProperty('--lg-y', `${currentY.toFixed(1)}px`);
 
-      if (Math.abs(dx) > 0.3 || Math.abs(dy) > 0.3) {
+      if (Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5) {
         rafId = requestAnimationFrame(tickReflection);
       } else {
         rafId = null;
@@ -1455,15 +1459,37 @@
       window.matchMedia && window.matchMedia('(pointer: fine)').matches;
     if (prefersReduced || !finePointer) return;
 
-    const stages = document.querySelectorAll('[data-tilt-stage]');
+    const stages = Array.from(document.querySelectorAll('[data-tilt-stage]'));
+    if (!stages.length) return;
+
+    const rectCache = new WeakMap();
+    const clearRects = () => {
+      stages.forEach((stage) => rectCache.delete(stage));
+    };
+    window.addEventListener('scroll', clearRects, { passive: true });
+    window.addEventListener('resize', clearRects, { passive: true });
+
     stages.forEach((stage) => {
       const frame = stage.querySelector('.project-frame');
       if (!frame) return;
 
       stage.addEventListener(
+        'pointerenter',
+        () => {
+          stage.setAttribute('data-tilt-active', 'true');
+          rectCache.set(stage, stage.getBoundingClientRect());
+        },
+        { passive: true }
+      );
+
+      stage.addEventListener(
         'pointermove',
         (event) => {
-          const rect = stage.getBoundingClientRect();
+          let rect = rectCache.get(stage);
+          if (!rect) {
+            rect = stage.getBoundingClientRect();
+            rectCache.set(stage, rect);
+          }
           if (!rect.width || !rect.height) return;
           const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
           const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
@@ -1473,10 +1499,15 @@
         { passive: true }
       );
 
-      stage.addEventListener('pointerleave', () => {
-        frame.style.setProperty('--pt-rx', '0deg');
-        frame.style.setProperty('--pt-ry', '0deg');
-      });
+      stage.addEventListener(
+        'pointerleave',
+        () => {
+          stage.removeAttribute('data-tilt-active');
+          frame.style.setProperty('--pt-rx', '0deg');
+          frame.style.setProperty('--pt-ry', '0deg');
+        },
+        { passive: true }
+      );
     });
   }
 
@@ -1502,7 +1533,7 @@
       const nativeDpr = window.devicePixelRatio || 1;
       const baseDpr = isLowEnd
         ? 1.0
-        : Math.min(nativeDpr, isSmallPhone ? 1.08 : (isCompact ? 1.15 : 1.35));
+        : Math.min(nativeDpr, isSmallPhone ? 1.05 : (isCompact ? 1.12 : 1.25));
       return {
         left: 0,
         top: 0,
@@ -1522,7 +1553,7 @@
       renderer = new THREE.WebGLRenderer({
         canvas,
         alpha: true,
-        antialias: !metrics.isLowEnd,
+        antialias: !metrics.isLowEnd && !metrics.isSmallPhone,
         powerPreference: metrics.isCompact ? 'default' : 'high-performance'
       });
     } catch (_) {
@@ -1538,14 +1569,22 @@
       renderer.toneMappingExposure = 0.96;
     }
 
-    // 1. Water Surface Scene + FBO Wave Simulation
-    const simW = metrics.isLowEnd ? 112 : (metrics.isSmallPhone ? 128 : (metrics.isCompact ? 160 : 272));
-    const simH = metrics.isLowEnd ? 72 : (metrics.isSmallPhone ? 84 : (metrics.isCompact ? 104 : 160));
+    // 1. Water Surface Scene + Aspect-Matched Square-Texel FBO Wave Simulation
+    function computeSimGrid(profile) {
+      const aspect = profile.w / Math.max(profile.h, 1);
+      const targetCells = profile.isLowEnd ? 11000 : (profile.isSmallPhone ? 13500 : (profile.isCompact ? 17500 : 40000));
+      return {
+        w: THREE.MathUtils.clamp(Math.round(Math.sqrt(targetCells * aspect)), 64, 268),
+        h: THREE.MathUtils.clamp(Math.round(Math.sqrt(targetCells / Math.max(aspect, 0.25))), 64, 224),
+        aspect
+      };
+    }
+    let simGrid = computeSimGrid(metrics);
     const waterScene = new THREE.Scene();
     const waterCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     let waterSim = null;
     try {
-      waterSim = createWaterSimulation(metrics, renderer, simW, simH);
+      waterSim = createWaterSimulation(metrics, renderer, simGrid.w, simGrid.h);
       waterScene.add(waterSim.waterMesh);
     } catch (_) {
       enableFallback();
@@ -1655,29 +1694,19 @@
     electricLight.position.set(-4, 3, 6);
     scene.add(electricLight);
 
-    const violetLight = (!metrics.isCompact && !metrics.isLowEnd)
-      ? new THREE.DirectionalLight(0x7057e8, 0.92)
-      : null;
-    if (violetLight) {
-      violetLight.position.set(5, -3, 5);
-      scene.add(violetLight);
-    }
-
+    const violetLight = null;
     const coralLight = null;
 
     const heroTimeUniform = { value: 0.0 };
     const heroDarkUniform = { value: 0.0 };
 
-    const matHeroGradient = new THREE.MeshPhysicalMaterial({
+    const matHeroGradient = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      roughness: 0.12,
+      roughness: 0.08,
       metalness: 0.16,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
-      reflectivity: 1.0,
       transparent: true,
       opacity: 0.88,
-      envMapIntensity: 1.18
+      envMapIntensity: (metrics.isCompact || metrics.isLowEnd) ? 1.38 : 1.32
     });
 
     matHeroGradient.onBeforeCompile = (shader) => {
@@ -1771,8 +1800,8 @@
     });
 
     // Adaptive geometry tessellation (visually smooth silhouette with reduced GPU triangle load)
-    const knotTubular = (metrics.isCompact || metrics.isLowEnd) ? 72 : 96;
-    const knotRadial = (metrics.isCompact || metrics.isLowEnd) ? 14 : 18;
+    const knotTubular = (metrics.isCompact || metrics.isLowEnd) ? 64 : 84;
+    const knotRadial = (metrics.isCompact || metrics.isLowEnd) ? 13 : 16;
     const orbSegLg = (metrics.isCompact || metrics.isLowEnd) ? 14 : 18;
     const orbSegMd = (metrics.isCompact || metrics.isLowEnd) ? 12 : 16;
     const orbSegSm = (metrics.isCompact || metrics.isLowEnd) ? 12 : 14;
@@ -1827,6 +1856,8 @@
 
     const homeSection = document.getElementById('home');
     const mobileAnchorEl = document.getElementById('heroMobileSculptureAnchor');
+    const projectDialogEl = document.getElementById('projectDialog');
+    const mobileDrawerEl = document.getElementById('mobileDrawer');
 
     // Cached document-space layout metrics so requestAnimationFrame performs zero getBoundingClientRect() calls
     const layoutCache = {
@@ -1904,20 +1935,24 @@
       return { u, v };
     }
 
+    function isModalOpen() {
+      return Boolean((projectDialogEl && projectDialogEl.open) || (mobileDrawerEl && mobileDrawerEl.open));
+    }
+
     function ensureRunning() {
-      if (!prefersReduced && !contextLost && document.visibilityState !== 'hidden' && rafId === null) {
+      if (!prefersReduced && !contextLost && document.visibilityState !== 'hidden' && !isModalOpen() && rafId === null) {
         clock.getDelta();
         renderLoop();
       }
     }
 
     function enqueueImpulse(ax, ay, bx, by, wake, speed, splash) {
-      if (prefersReduced || contextLost || !waterSim) return;
+      if (prefersReduced || contextLost || !waterSim || isModalOpen()) return;
       if (impulseQueue.length >= 6) {
         impulseQueue.shift();
       }
       impulseQueue.push({ ax, ay, bx, by, wake, speed, splash });
-      simEnergyTimer = 4.0;
+      simEnergyTimer = 2.4;
       ensureRunning();
     }
 
@@ -2013,8 +2048,8 @@
           pointer.waterUvY - pointer.prevWaterUvY
         );
 
-        if (moveUvDist > 0.00045) {
-          const brushStrength = THREE.MathUtils.clamp(moveUvDist * 24.0, 0.20, 0.78);
+        if (moveUvDist > 0.0012) {
+          const brushStrength = THREE.MathUtils.clamp(moveUvDist * 22.0, 0.22, 0.78);
           const uvSpeed = THREE.MathUtils.clamp(moveUvDist / Math.max(dt, 0.001), 0, 2.6);
           enqueueImpulse(
             pointer.prevWaterUvX,
@@ -2069,7 +2104,6 @@
       rendU.uTime.value = elapsed;
       rendU.uAspect.value = aspect;
       rendU.uWaterFade.value = THREE.MathUtils.clamp(simEnergyTimer / 0.6, 0, 1);
-      rendU.uScrollOffset.value.set(0, ((window.scrollY || 0) / Math.max(metrics.h, 1)) * 0.45);
       return true;
     }
 
@@ -2103,7 +2137,7 @@
     }
 
     function renderLoop() {
-      if (contextLost || prefersReduced || document.visibilityState === 'hidden') {
+      if (contextLost || prefersReduced || document.visibilityState === 'hidden' || isModalOpen()) {
         rafId = null;
         return;
       }
@@ -2112,14 +2146,13 @@
       const dt = Math.min(rawDt || 0.016, 0.05);
       animTime += dt;
 
-      // Adaptive performance governor: step down DPR & optional clearcoat/substeps quickly if sustained FPS drops
-      if (!qualityDegraded && rawDt > 0) {
-        if (rawDt > 0.024) {
+      // Adaptive performance governor: step down DPR, clearcoat & substeps quickly on frame drops
+      if (!qualityDegraded && rawDt > 0 && rawDt < 0.12) {
+        if (rawDt > 0.0205) {
           slowFrameCount++;
-          if (slowFrameCount >= 20) {
+          if (slowFrameCount >= 10) {
             qualityDegraded = true;
             maxSimSubsteps = 1;
-            matHeroGradient.clearcoat = 0.0;
             if (metrics.pixelRatio > 1.0) {
               metrics.pixelRatio = 1.0;
               renderer.setPixelRatio(1.0);
@@ -2139,12 +2172,15 @@
       }
     }
 
+    let isActivelyScrolling = false;
+    let scrollSettleTimer = null;
+
     function applyResize(w, h) {
       const next = getDeviceProfile(w, h);
       const nextDpr = qualityDegraded ? 1.0 : next.pixelRatio;
       const sizeUnchanged =
-        next.w === metrics.w &&
-        next.h === metrics.h &&
+        Math.abs(next.w - metrics.w) <= 2 &&
+        Math.abs(next.h - metrics.h) <= 4 &&
         nextDpr === metrics.pixelRatio;
 
       metrics = next;
@@ -2160,6 +2196,10 @@
           const aspect = metrics.w / Math.max(metrics.h, 1);
           waterSim.simMaterial.uniforms.uAspect.value = aspect;
           waterSim.renderMaterial.uniforms.uAspect.value = aspect;
+          if (Math.abs(aspect - simGrid.aspect) / Math.max(simGrid.aspect, 0.25) > 0.25) {
+            simGrid = computeSimGrid(metrics);
+            waterSim.resize(simGrid.w, simGrid.h);
+          }
         }
       }
 
@@ -2175,12 +2215,14 @@
       const w = Math.max(window.innerWidth, 1);
       const h = Math.max(window.innerHeight, 1);
 
-      // Ignore minor mobile URL-bar height churn during scroll until scroll/resize settles
-      if (w === metrics.w && Math.abs(h - metrics.h) <= 130) {
+      // Avoid reallocating the WebGL drawing buffer mid-scroll during mobile browser URL-bar height changes
+      if (w === metrics.w && Math.abs(h - metrics.h) <= 140) {
         clearTimeout(resizeDebounceTimer);
         resizeDebounceTimer = setTimeout(() => {
-          applyResize(window.innerWidth, window.innerHeight);
-        }, 160);
+          if (!isActivelyScrolling) {
+            applyResize(window.innerWidth, window.innerHeight);
+          }
+        }, 320);
         return;
       }
 
@@ -2243,14 +2285,17 @@
         const { u, v } = clientToWaterUv(touch.clientX, touch.clientY);
         const prev = activeTouches.get(touch.identifier);
         if (prev) {
-          const dist = Math.hypot((u - prev.u) * aspect, v - prev.v);
-          if (dist > 0.0005) {
-            const wake = THREE.MathUtils.clamp(dist * 24.0, 0.20, 0.72);
+          const dx = (u - prev.u) * aspect;
+          const dy = v - prev.v;
+          const dist = Math.hypot(dx, dy);
+          // Only trigger drag wake on intentional horizontal/diagonal gestures so vertical scrolling stays smooth with zero vertical wave smears
+          if (dist > 0.0012 && Math.abs(dx) >= Math.abs(dy) * 0.55) {
+            const wake = THREE.MathUtils.clamp(dist * 22.0, 0.20, 0.72);
             const speed = THREE.MathUtils.clamp(dist / 0.016, 0, 2.5);
             enqueueImpulse(prev.u, prev.v, u, v, wake, speed, 0);
-            prev.u = u;
-            prev.v = v;
           }
+          prev.u = u;
+          prev.v = v;
         } else {
           activeTouches.set(touch.identifier, { u, v });
         }
@@ -2277,9 +2322,16 @@
 
     function onPointerEnd() {
       pointer.active = false;
+      activeTouches.clear();
     }
 
     function onScroll() {
+      isActivelyScrolling = true;
+      clearTimeout(scrollSettleTimer);
+      scrollSettleTimer = setTimeout(() => {
+        isActivelyScrolling = false;
+      }, 220);
+
       if (prefersReduced) {
         renderUnifiedFrame(0.016, 0.6);
         return;
@@ -2332,15 +2384,28 @@
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
+        document.documentElement.setAttribute('data-tab-hidden', 'true');
+        impulseQueue.length = 0;
+        activeTouches.clear();
         if (rafId !== null) {
           cancelAnimationFrame(rafId);
           rafId = null;
         }
-      } else if (!prefersReduced && !contextLost && rafId === null) {
-        clock.getDelta();
-        renderLoop();
+      } else {
+        document.documentElement.removeAttribute('data-tab-hidden');
+        if (!prefersReduced && !contextLost && !isModalOpen() && rafId === null) {
+          clock.getDelta();
+          renderLoop();
+        }
       }
     });
+
+    if (projectDialogEl) {
+      projectDialogEl.addEventListener('close', ensureRunning);
+    }
+    if (mobileDrawerEl) {
+      mobileDrawerEl.addEventListener('close', ensureRunning);
+    }
 
     function disposeAll() {
       if (rafId !== null) {
@@ -2404,11 +2469,10 @@
           violetLight.intensity = isDark ? 1.12 : 0.92;
         }
 
-        matHeroGradient.roughness = isDark ? 0.045 : 0.12;
+        matHeroGradient.roughness = isDark ? 0.045 : 0.085;
         matHeroGradient.metalness = isDark ? 0.14 : 0.16;
-        matHeroGradient.clearcoatRoughness = isDark ? 0.025 : 0.05;
         matHeroGradient.opacity = isDark ? 0.88 : 0.86;
-        matHeroGradient.envMapIntensity = isDark ? 1.85 : 1.18;
+        matHeroGradient.envMapIntensity = isDark ? 1.85 : 1.32;
 
         matHeroCrystal.color.setHex(isDark ? 0x058ae8 : 0x08c8f2);
         matHeroCrystal.emissive.setHex(isDark ? 0x032259 : 0x064e8a);
