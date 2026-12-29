@@ -67,7 +67,7 @@
           } else {
             localStorage.setItem('color-scheme', target);
           }
-        } catch (_) {}
+        } catch (_) { }
         applyTheme();
       });
     }
@@ -1016,11 +1016,9 @@
         }
 
         if (uBrushParams.z > 0.001) {
-          float splashR = 0.028;
+          float splashR = 0.026;
           float splashCore = exp(-(d * d) / (splashR * splashR));
-          float splashRim = exp(-pow((d - splashR * 1.28) / (splashR * 0.55), 2.0));
-          vel -= splashCore * uBrushParams.z * 0.44;
-          vel += splashRim * uBrushParams.z * 0.16;
+          vel -= splashCore * uBrushParams.z * 0.48;
         }
       }
 
@@ -1463,11 +1461,12 @@
     if (!stages.length) return;
 
     const rectCache = new WeakMap();
-    const clearRects = () => {
-      stages.forEach((stage) => rectCache.delete(stage));
+    let layoutEpoch = 0;
+    const bumpLayoutEpoch = () => {
+      layoutEpoch++;
     };
-    window.addEventListener('scroll', clearRects, { passive: true });
-    window.addEventListener('resize', clearRects, { passive: true });
+    window.addEventListener('scroll', bumpLayoutEpoch, { passive: true });
+    window.addEventListener('resize', bumpLayoutEpoch, { passive: true });
 
     stages.forEach((stage) => {
       const frame = stage.querySelector('.project-frame');
@@ -1477,7 +1476,7 @@
         'pointerenter',
         () => {
           stage.setAttribute('data-tilt-active', 'true');
-          rectCache.set(stage, stage.getBoundingClientRect());
+          rectCache.set(stage, { rect: stage.getBoundingClientRect(), epoch: layoutEpoch });
         },
         { passive: true }
       );
@@ -1485,11 +1484,12 @@
       stage.addEventListener(
         'pointermove',
         (event) => {
-          let rect = rectCache.get(stage);
-          if (!rect) {
-            rect = stage.getBoundingClientRect();
-            rectCache.set(stage, rect);
+          let cached = rectCache.get(stage);
+          if (!cached || cached.epoch !== layoutEpoch) {
+            cached = { rect: stage.getBoundingClientRect(), epoch: layoutEpoch };
+            rectCache.set(stage, cached);
           }
+          const rect = cached.rect;
           if (!rect.width || !rect.height) return;
           const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
           const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
@@ -1521,7 +1521,7 @@
 
     if (!canvas || typeof THREE === 'undefined') {
       enableFallback();
-      return { setTheme: () => {}, setReducedMotion: () => {} };
+      return { setTheme: () => { }, setReducedMotion: () => { } };
     }
 
     function getDeviceProfile(w, h) {
@@ -1553,12 +1553,12 @@
       renderer = new THREE.WebGLRenderer({
         canvas,
         alpha: true,
-        antialias: !metrics.isLowEnd && !metrics.isSmallPhone,
+        antialias: !metrics.isCompact && !metrics.isLowEnd,
         powerPreference: metrics.isCompact ? 'default' : 'high-performance'
       });
     } catch (_) {
       enableFallback();
-      return { setTheme: () => {}, setReducedMotion: () => {} };
+      return { setTheme: () => { }, setReducedMotion: () => { } };
     }
 
     renderer.autoClear = false;
@@ -1848,7 +1848,7 @@
         heroShadow = new THREE.Mesh(shGeom, shMat);
         heroShadow.position.set(0, -1.85, -1.2);
       }
-    } catch (_) {}
+    } catch (_) { }
 
     if (heroShadow) heroGroup.add(heroShadow);
     heroGroup.add(heroKnot, heroCrystal, orbViolet, orbCoral, orbIce);
@@ -1864,8 +1864,8 @@
       homeBottomDocY: metrics.h,
       anchorCenterDocX: metrics.w * 0.5,
       anchorCenterDocY: metrics.h * 0.48,
-      anchorWidth: Math.min(metrics.w * 0.78, 300),
-      anchorHeight: 180
+      anchorWidth: Math.min(metrics.w * 0.56, 224),
+      anchorHeight: 140
     };
 
     function recomputeLayoutCache() {
@@ -1904,9 +1904,13 @@
       prevWaterUvY: 0.5
     };
 
-    // Multi-touch + interactive tap/click ripple queue (zero automatic/idle droplets)
-    const activeTouches = new Map();
+    // Unified active pointer + deduplicated discrete tap/click ripple state (zero duplicate drops)
+    const activePointers = new Map();
     const impulseQueue = [];
+    let lastTouchTime = -10000;
+    let lastDiscreteTapTime = -10000;
+    let lastDiscreteTapX = -1;
+    let lastDiscreteTapY = -1;
 
     const clock = new THREE.Clock();
     const SIM_FIXED_DT = 1 / 120;
@@ -1927,7 +1931,7 @@
     try {
       renderer.compile(scene, camera);
       if (waterSim) renderer.compile(waterScene, waterCamera);
-    } catch (_) {}
+    } catch (_) { }
 
     function clientToWaterUv(clientX, clientY) {
       const u = THREE.MathUtils.clamp(clientX / Math.max(metrics.w, 1), 0, 1);
@@ -1992,10 +1996,10 @@
         const ndcAnchorY = 1 - (anchorCenterViewportY / h) * 2;
         const targetWorldY = ndcAnchorY * halfWorldH;
 
-        const fitByWidth = (anchorWorldW * 0.84) / 5.4;
-        const fitByHeight = (anchorWorldH * 0.86) / 3.9;
-        const maxMobileScale = w < 360 ? 0.48 : 0.54;
-        const boundedScale = THREE.MathUtils.clamp(Math.min(fitByWidth, fitByHeight), 0.36, maxMobileScale);
+        const fitByWidth = (anchorWorldW * 0.78) / 5.4;
+        const fitByHeight = (anchorWorldH * 0.80) / 3.9;
+        const maxMobileScale = w < 360 ? 0.33 : (w < 440 ? 0.38 : 0.44);
+        const boundedScale = THREE.MathUtils.clamp(Math.min(fitByWidth, fitByHeight), 0.27, maxMobileScale);
         const hScale = boundedScale * (0.45 + 0.55 * heroVis);
 
         heroGroup.scale.setScalar(hScale);
@@ -2172,8 +2176,7 @@
       }
     }
 
-    let isActivelyScrolling = false;
-    let scrollSettleTimer = null;
+    let lastScrollTs = -10000;
 
     function applyResize(w, h) {
       const next = getDeviceProfile(w, h);
@@ -2218,16 +2221,36 @@
       // Avoid reallocating the WebGL drawing buffer mid-scroll during mobile browser URL-bar height changes
       if (w === metrics.w && Math.abs(h - metrics.h) <= 140) {
         clearTimeout(resizeDebounceTimer);
-        resizeDebounceTimer = setTimeout(() => {
-          if (!isActivelyScrolling) {
-            applyResize(window.innerWidth, window.innerHeight);
+        const checkSettle = () => {
+          if (performance.now() - lastScrollTs < 260) {
+            resizeDebounceTimer = setTimeout(checkSettle, 240);
+            return;
           }
-        }, 320);
+          applyResize(window.innerWidth, window.innerHeight);
+        };
+        resizeDebounceTimer = setTimeout(checkSettle, 300);
         return;
       }
 
       clearTimeout(resizeDebounceTimer);
       applyResize(w, h);
+    }
+
+    function triggerDiscreteSplash(clientX, clientY, strength) {
+      const now = performance.now();
+      // Guard against duplicate browser events / micro-bounce firing two ripples from one tap or click
+      if (
+        now - lastDiscreteTapTime < 150 &&
+        Math.hypot(clientX - lastDiscreteTapX, clientY - lastDiscreteTapY) < 44
+      ) {
+        return false;
+      }
+      lastDiscreteTapTime = now;
+      lastDiscreteTapX = clientX;
+      lastDiscreteTapY = clientY;
+      const { u, v } = clientToWaterUv(clientX, clientY);
+      enqueueImpulse(u, v, u, v, 0, 0, strength);
+      return true;
     }
 
     function updateMousePointerFromClient(clientX, clientY) {
@@ -2246,71 +2269,147 @@
       }
     }
 
+    function onPointerDown(event) {
+      if (prefersReduced) return;
+      const now = performance.now();
+      const isTouch = event.pointerType === 'touch';
+
+      if (isTouch) {
+        lastTouchTime = now;
+      } else {
+        // Suppress secondary mouse buttons and compatibility mouse events synthesized after a touch tap
+        if (event.button !== undefined && event.button !== 0) return;
+        if (now - lastTouchTime < 750) return;
+        updateMousePointerFromClient(event.clientX, event.clientY);
+      }
+
+      const pid = event.pointerId !== undefined ? event.pointerId : (isTouch ? 1 : 0);
+      if (activePointers.has(pid)) return;
+
+      const { u, v } = clientToWaterUv(event.clientX, event.clientY);
+      activePointers.set(pid, {
+        isTouch,
+        startX: event.clientX,
+        startY: event.clientY,
+        u,
+        v,
+        dragUnlocked: false
+      });
+
+      if (isTouch && activePointers.size === 1) {
+        pointer.nx = (event.clientX / Math.max(metrics.w, 1)) * 2 - 1;
+        pointer.ny = (event.clientY / Math.max(metrics.h, 1)) * 2 - 1;
+      }
+
+      triggerDiscreteSplash(event.clientX, event.clientY, isTouch ? 0.92 : 0.90);
+    }
+
     function onPointerMove(event) {
-      if (prefersReduced || event.pointerType === 'touch') return;
+      if (prefersReduced) return;
+      const now = performance.now();
+      const isTouch = event.pointerType === 'touch';
+
+      if (isTouch) {
+        lastTouchTime = now;
+        const pid = event.pointerId !== undefined ? event.pointerId : 1;
+        const tracked = activePointers.get(pid);
+        if (!tracked) return;
+
+        if (!tracked.dragUnlocked) {
+          // Require clear horizontal finger drag (>14px) so a tap or vertical scroll never fires a duplicate wake
+          const totalDx = Math.abs(event.clientX - tracked.startX);
+          const totalDy = Math.abs(event.clientY - tracked.startY);
+          if (totalDx < 14 || totalDy > totalDx * 1.15) return;
+          tracked.dragUnlocked = true;
+        }
+
+        const { u, v } = clientToWaterUv(event.clientX, event.clientY);
+        const aspect = metrics.w / Math.max(metrics.h, 1);
+        const dx = (u - tracked.u) * aspect;
+        const dy = v - tracked.v;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.002 && Math.abs(dx) >= Math.abs(dy) * 0.75) {
+          const wake = THREE.MathUtils.clamp(dist * 20.0, 0.18, 0.66);
+          const speed = THREE.MathUtils.clamp(dist / 0.016, 0, 2.4);
+          enqueueImpulse(tracked.u, tracked.v, u, v, wake, speed, 0);
+        }
+        tracked.u = u;
+        tracked.v = v;
+        if (activePointers.size === 1) {
+          pointer.nx = (event.clientX / Math.max(metrics.w, 1)) * 2 - 1;
+          pointer.ny = (event.clientY / Math.max(metrics.h, 1)) * 2 - 1;
+        }
+        return;
+      }
+
+      if (now - lastTouchTime < 750) return;
       updateMousePointerFromClient(event.clientX, event.clientY);
       ensureRunning();
     }
 
-    function onPointerDown(event) {
-      if (prefersReduced || event.pointerType === 'touch') return;
-      updateMousePointerFromClient(event.clientX, event.clientY);
-      const { u, v } = clientToWaterUv(event.clientX, event.clientY);
-      enqueueImpulse(u, v, u, v, 0, 0, 0.92);
-    }
-
-    function onTouchStart(event) {
-      if (prefersReduced) return;
-      const changed = event.changedTouches;
-      if (!changed || !changed.length) return;
-      for (let i = 0; i < changed.length; i++) {
-        const touch = changed[i];
-        const { u, v } = clientToWaterUv(touch.clientX, touch.clientY);
-        activeTouches.set(touch.identifier, { u, v });
-        enqueueImpulse(u, v, u, v, 0, 0, 0.94);
-        if (i === 0) {
-          pointer.nx = (touch.clientX / Math.max(metrics.w, 1)) * 2 - 1;
-          pointer.ny = (touch.clientY / Math.max(metrics.h, 1)) * 2 - 1;
-        }
+    function onPointerUpOrCancel(event) {
+      const pid = event.pointerId !== undefined ? event.pointerId : (event.pointerType === 'touch' ? 1 : 0);
+      activePointers.delete(pid);
+      if (event.pointerType === 'touch' && activePointers.size === 0) {
+        pointer.active = false;
+        pointer.nx = 0;
+        pointer.ny = 0;
       }
     }
 
-    function onTouchMove(event) {
+    function onLegacyTouchStart(event) {
       if (prefersReduced) return;
+      lastTouchTime = performance.now();
       const changed = event.changedTouches;
       if (!changed || !changed.length) return;
+      const touch = changed[0];
+      const { u, v } = clientToWaterUv(touch.clientX, touch.clientY);
+      activePointers.set(touch.identifier, {
+        isTouch: true,
+        startX: touch.clientX,
+        startY: touch.clientY,
+        u,
+        v,
+        dragUnlocked: false
+      });
+      pointer.nx = (touch.clientX / Math.max(metrics.w, 1)) * 2 - 1;
+      pointer.ny = (touch.clientY / Math.max(metrics.h, 1)) * 2 - 1;
+      triggerDiscreteSplash(touch.clientX, touch.clientY, 0.92);
+    }
+
+    function onLegacyTouchMove(event) {
+      if (prefersReduced) return;
+      lastTouchTime = performance.now();
+      const changed = event.changedTouches;
+      if (!changed || !changed.length) return;
+      const touch = changed[0];
+      const tracked = activePointers.get(touch.identifier);
+      if (!tracked) return;
+      if (!tracked.dragUnlocked) {
+        const totalDx = Math.abs(touch.clientX - tracked.startX);
+        const totalDy = Math.abs(touch.clientY - tracked.startY);
+        if (totalDx < 14 || totalDy > totalDx * 1.15) return;
+        tracked.dragUnlocked = true;
+      }
+      const { u, v } = clientToWaterUv(touch.clientX, touch.clientY);
       const aspect = metrics.w / Math.max(metrics.h, 1);
-      for (let i = 0; i < changed.length; i++) {
-        const touch = changed[i];
-        const { u, v } = clientToWaterUv(touch.clientX, touch.clientY);
-        const prev = activeTouches.get(touch.identifier);
-        if (prev) {
-          const dx = (u - prev.u) * aspect;
-          const dy = v - prev.v;
-          const dist = Math.hypot(dx, dy);
-          // Only trigger drag wake on intentional horizontal/diagonal gestures so vertical scrolling stays smooth with zero vertical wave smears
-          if (dist > 0.0012 && Math.abs(dx) >= Math.abs(dy) * 0.55) {
-            const wake = THREE.MathUtils.clamp(dist * 22.0, 0.20, 0.72);
-            const speed = THREE.MathUtils.clamp(dist / 0.016, 0, 2.5);
-            enqueueImpulse(prev.u, prev.v, u, v, wake, speed, 0);
-          }
-          prev.u = u;
-          prev.v = v;
-        } else {
-          activeTouches.set(touch.identifier, { u, v });
-        }
-        if (i === 0) {
-          pointer.nx = (touch.clientX / Math.max(metrics.w, 1)) * 2 - 1;
-          pointer.ny = (touch.clientY / Math.max(metrics.h, 1)) * 2 - 1;
-        }
+      const dx = (u - tracked.u) * aspect;
+      const dy = v - tracked.v;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 0.002 && Math.abs(dx) >= Math.abs(dy) * 0.75) {
+        const wake = THREE.MathUtils.clamp(dist * 20.0, 0.18, 0.66);
+        const speed = THREE.MathUtils.clamp(dist / 0.016, 0, 2.4);
+        enqueueImpulse(tracked.u, tracked.v, u, v, wake, speed, 0);
       }
+      tracked.u = u;
+      tracked.v = v;
     }
 
-    function onTouchEnd(event) {
+    function onLegacyTouchEnd(event) {
       const changed = event.changedTouches;
       if (changed) {
         for (let i = 0; i < changed.length; i++) {
-          activeTouches.delete(changed[i].identifier);
+          activePointers.delete(changed[i].identifier);
         }
       }
       if (!event.touches || event.touches.length === 0) {
@@ -2322,43 +2421,45 @@
 
     function onPointerEnd() {
       pointer.active = false;
-      activeTouches.clear();
+      activePointers.clear();
     }
 
     function onScroll() {
-      isActivelyScrolling = true;
-      clearTimeout(scrollSettleTimer);
-      scrollSettleTimer = setTimeout(() => {
-        isActivelyScrolling = false;
-      }, 220);
+      lastScrollTs = performance.now();
 
       if (prefersReduced) {
         renderUnifiedFrame(0.016, 0.6);
         return;
       }
-      // Wake animation loop seamlessly if scrolling back toward the Hero section
+      // Wake animation loop only when scrolling back toward the Hero section
       const heroBottomViewport = layoutCache.homeBottomDocY - (window.scrollY || 0);
-      if (heroBottomViewport > metrics.h * 0.30) {
+      if (heroBottomViewport > metrics.h * 0.36) {
         ensureRunning();
       }
     }
 
+    const listenerCtrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const listenerOpts = listenerCtrl ? { passive: true, signal: listenerCtrl.signal } : { passive: true };
+
     if ('PointerEvent' in window) {
-      window.addEventListener('pointermove', onPointerMove, { passive: true });
-      window.addEventListener('pointerdown', onPointerDown, { passive: true });
+      window.addEventListener('pointerdown', onPointerDown, listenerOpts);
+      window.addEventListener('pointermove', onPointerMove, listenerOpts);
+      window.addEventListener('pointerup', onPointerUpOrCancel, listenerOpts);
+      window.addEventListener('pointercancel', onPointerUpOrCancel, listenerOpts);
     } else {
-      window.addEventListener('mousemove', onPointerMove, { passive: true });
-      window.addEventListener('mousedown', onPointerDown, { passive: true });
+      window.addEventListener('mousedown', onPointerDown, listenerOpts);
+      window.addEventListener('mousemove', onPointerMove, listenerOpts);
+      window.addEventListener('mouseup', onPointerUpOrCancel, listenerOpts);
+      window.addEventListener('touchstart', onLegacyTouchStart, listenerOpts);
+      window.addEventListener('touchmove', onLegacyTouchMove, listenerOpts);
+      window.addEventListener('touchend', onLegacyTouchEnd, listenerOpts);
+      window.addEventListener('touchcancel', onLegacyTouchEnd, listenerOpts);
     }
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: true });
-    window.addEventListener('touchend', onTouchEnd, { passive: true });
-    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
-    document.addEventListener('mouseleave', onPointerEnd, { passive: true });
-    window.addEventListener('blur', onPointerEnd, { passive: true });
-    window.addEventListener('resize', scheduleResize, { passive: true });
-    window.addEventListener('load', recomputeLayoutCache, { passive: true });
+    window.addEventListener('scroll', onScroll, listenerOpts);
+    document.addEventListener('mouseleave', onPointerEnd, listenerOpts);
+    window.addEventListener('blur', onPointerEnd, listenerOpts);
+    window.addEventListener('resize', scheduleResize, listenerOpts);
+    window.addEventListener('load', recomputeLayoutCache, listenerOpts);
 
     canvas.addEventListener('webglcontextlost', (event) => {
       event.preventDefault();
@@ -2386,7 +2487,7 @@
       if (document.visibilityState === 'hidden') {
         document.documentElement.setAttribute('data-tab-hidden', 'true');
         impulseQueue.length = 0;
-        activeTouches.clear();
+        activePointers.clear();
         if (rafId !== null) {
           cancelAnimationFrame(rafId);
           rafId = null;
@@ -2398,16 +2499,18 @@
           renderLoop();
         }
       }
-    });
+    }, listenerOpts);
 
     if (projectDialogEl) {
-      projectDialogEl.addEventListener('close', ensureRunning);
+      projectDialogEl.addEventListener('close', ensureRunning, listenerOpts);
     }
     if (mobileDrawerEl) {
-      mobileDrawerEl.addEventListener('close', ensureRunning);
+      mobileDrawerEl.addEventListener('close', ensureRunning, listenerOpts);
     }
 
     function disposeAll() {
+      if (listenerCtrl) listenerCtrl.abort();
+      clearTimeout(resizeDebounceTimer);
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;
